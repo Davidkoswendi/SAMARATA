@@ -111,6 +111,15 @@ def _cek_bukti(path_text):
 def current_round(group) -> int:
     return group.get("completed_rounds", 0) + 1
 
+def late_fine(group, paid) -> int:
+    """Denda keterlambatan bila diaktifkan ketua dan tanggal bayar lewat
+    jatuh tempo (TC37). 0 bila tidak ada denda."""
+    lf = group.get("late_fee") or {}
+    if not lf.get("enabled"):
+        return 0
+    due = due_date(group, paid)
+    return lf["amount"] if due and paid > due else 0
+
 
 def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
     """TC23-TC27. Mengembalikan (ok, pesan, pembayaran)."""

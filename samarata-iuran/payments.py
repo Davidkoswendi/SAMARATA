@@ -198,6 +198,8 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
     pesan = f"Konfirmasi tersimpan. Status: {ST_MENUNGGU}."
     if nominal != atur["iuran"]:
         pesan += f" Catatan: nominal berbeda dari iuran {format_rupiah(atur['iuran'])}."
+    if pay["fine"]:
+        pesan += f" Denda keterlambatan {format_rupiah(pay['fine'])} dicatat."
     return True, pesan, pay
 
 

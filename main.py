@@ -1,7 +1,6 @@
 """SAMARATA - aplikasi terminal. Jalankan: python main.py"""
-from getpass import getpass
-
 from samarata import auth, groups
+from samarata.ui import baca_sandi
 
 
 def garis():
@@ -18,7 +17,7 @@ def menu_daftar():
     print("PENDAFTARAN AKUN")
     phone = input("Nomor HP    : ")
     email = input("Email       : ")
-    password = getpass("Kata sandi  : ")
+    password = baca_sandi("Kata sandi  : ")
     ok, pesan = auth.register(phone, email, password)
     tampil(ok, pesan)
     return ok
@@ -28,7 +27,7 @@ def menu_login():
     garis()
     print("LOGIN")
     ident = input("Email / No. HP : ")
-    password = getpass("Kata sandi     : ")
+    password = baca_sandi("Kata sandi     : ")
     ok, pesan, user = auth.login(ident, password)
     tampil(ok, pesan)
     return user

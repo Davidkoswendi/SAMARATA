@@ -1,5 +1,5 @@
 """SAMARATA - aplikasi terminal. Jalankan: python main.py"""
-from samarata import auth, groups
+from samarata import auth, groups, rules
 from samarata.ui import baca_sandi
 
 
@@ -33,6 +33,37 @@ def menu_login():
     return user
 
 
+# ---------- tampilan aturan ----------
+def cetak_aturan(a):
+    if a["diatur"]:
+        print(f"Nominal iuran       : {rules.format_rupiah(a['iuran'])}")
+        print(f"Periode             : {a['period']}")
+        print(f"Tanggal jatuh tempo : {a['due_day']}")
+        print(f"Jumlah putaran      : {a['rounds']}")
+    else:
+        print("Aturan iuran belum diatur oleh ketua.")
+    print(f"Biaya administrasi  : {a['fee_text']}")
+    print(f"Putaran selesai     : {a['completed_rounds']}")
+
+
+def gabung_dengan_pratinjau(user, kode):
+    """Tampilkan biaya administrasi SEBELUM bergabung (TC20)."""
+    ok, pesan, info = rules.preview_invitation(user, kode)
+    if not ok:
+        tampil(False, pesan)
+        return
+    garis()
+    print(f"Anda diundang ke: {info['name']} ({info['type']})")
+    print(f"Jumlah anggota  : {info['members']}")
+    cetak_aturan(info["aturan"])
+    garis()
+    if input("Gabung ke kelompok ini? (y/n): ").strip().lower() != "y":
+        print("Dibatalkan.")
+        return
+    ok, pesan, _ = groups.join(user, kode)
+    tampil(ok, pesan)
+
+
 # ---------- kelompok ----------
 def menu_buat_kelompok(user):
     garis()
@@ -52,8 +83,7 @@ def menu_gabung(user):
     garis()
     print("GABUNG KELOMPOK")
     kode = input("Masukkan kode atau tautan undangan: ")
-    ok, pesan, _ = groups.join(user, kode)
-    tampil(ok, pesan)
+    gabung_dengan_pratinjau(user, kode)
 
 
 def menu_undangan_masuk(user):
@@ -65,11 +95,9 @@ def menu_undangan_masuk(user):
         return
     for i, p in enumerate(pending, 1):
         print(f"{i}. {p['group']['name']} ({p['group']['type']})")
-    pil = input("Nomor undangan yang diterima (Enter = kembali): ").strip()
+    pil = input("Nomor undangan yang dibuka (Enter = kembali): ").strip()
     if pil.isdigit() and 1 <= int(pil) <= len(pending):
-        kode = pending[int(pil) - 1]["invitation"]["code"]
-        ok, pesan, _ = groups.join(user, kode)
-        tampil(ok, pesan)
+        gabung_dengan_pratinjau(user, pending[int(pil) - 1]["invitation"]["code"])
 
 
 def menu_undang(user, group):
@@ -101,6 +129,64 @@ def menu_undang(user, group):
             print("Pilihan tidak dikenal.")
 
 
+# ---------- aturan kelompok ----------
+def pilih_biaya():
+    print("Jenis biaya administrasi:")
+    print("  1. Nominal tetap")
+    print("  2. Persentase dari dana yang diterima penerima")
+    pil = input("Pilih jenis (nomor): ").strip()
+    tipe = {"1": rules.FEE_NOMINAL, "2": rules.FEE_PERSEN}.get(pil, "")
+    if tipe == rules.FEE_PERSEN:
+        nilai = input("Persentase (contoh 2): ")
+    else:
+        nilai = input("Nominal (contoh Rp10.000): ")
+    return tipe, nilai
+
+
+def menu_atur_lengkap(user, group):
+    garis()
+    print("ATUR ATURAN KELOMPOK")
+    iuran = input("Nominal iuran (contoh Rp100.000): ")
+    tipe, nilai = pilih_biaya()
+    print("Periode: " + ", ".join(f"{i}. {p}" for i, p in enumerate(rules.PERIODS, 1)))
+    pp = input("Pilih periode (nomor): ").strip()
+    periode = rules.PERIODS[int(pp) - 1] if pp.isdigit() and 1 <= int(pp) <= len(rules.PERIODS) else ""
+    tanggal = input("Tanggal jatuh tempo (1-31): ")
+    putaran = input("Jumlah putaran: ")
+    ok, pesan, _ = rules.set_rules(user, group["id"], iuran, tipe, nilai,
+                                   periode, tanggal, putaran)
+    tampil(ok, pesan)
+
+
+def menu_aturan(user, group):
+    gid = group["id"]
+    while True:
+        ketua = groups.get_role(user["id"], gid) == groups.ROLE_KETUA
+        garis()
+        print(f"ATURAN KELOMPOK - {group['name']}")
+        cetak_aturan(rules.get_rules(user, gid))
+        if ketua:
+            print("\n1. Atur Aturan Lengkap")
+            print("2. Ubah Biaya Administrasi")
+            print("3. Tandai Putaran Selesai (simulasi)")
+        print("0. Kembali")
+        pil = input("Pilih menu: ").strip()
+        if pil == "1" and ketua:
+            menu_atur_lengkap(user, group)
+        elif pil == "2" and ketua:
+            garis()
+            tipe, nilai = pilih_biaya()
+            ok, pesan, _ = rules.set_admin_fee(user, gid, tipe, nilai)
+            tampil(ok, pesan)
+        elif pil == "3" and ketua:
+            ok, pesan = rules.complete_round(user, gid)
+            tampil(ok, pesan)
+        elif pil == "0":
+            return
+        else:
+            print("Menu tidak tersedia.")
+
+
 def menu_kelompok(user, group):
     while True:
         peran = groups.get_role(user["id"], group["id"])
@@ -110,6 +196,7 @@ def menu_kelompok(user, group):
         print("1. Lihat Anggota")
         if groups.can_invite(user, group["id"]):  # TC15: hanya ketua
             print("2. Undang Anggota")
+        print("3. Aturan Kelompok")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1":
@@ -117,6 +204,8 @@ def menu_kelompok(user, group):
                 print(f"- {m['email']} ({m['phone']}) - {m['role']}")
         elif pil == "2" and groups.can_invite(user, group["id"]):
             menu_undang(user, group)
+        elif pil == "3":
+            menu_aturan(user, group)
         elif pil == "0":
             return
         else:

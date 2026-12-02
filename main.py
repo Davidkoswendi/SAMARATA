@@ -1,7 +1,8 @@
 """SAMARATA - aplikasi terminal. Jalankan: python main.py"""
-from samarata import auth, groups, rules
+from samarata import auth, groups, plugins, rules
 from samarata.ui import baca_sandi
 
+PLUGINS = plugins.load_plugins()  # fitur dari repo lain, kalau foldernya ada
 
 def garis():
     print("=" * 50)
@@ -245,6 +246,9 @@ def menu_kelompok(user, group):
         if groups.can_invite(user, group["id"]):  # TC15: hanya ketua
             print("2. Undang Anggota")
         print("3. Aturan Kelompok")
+        tambahan = plugins.group_items(PLUGINS, user, group)  # menu dari repo lain
+        for i, (label, _) in enumerate(tambahan, 4):
+            print(f"{i}. {label}")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1":
@@ -254,6 +258,8 @@ def menu_kelompok(user, group):
             menu_undang(user, group)
         elif pil == "3":
             menu_aturan(user, group)
+        elif pil.isdigit() and 4 <= int(pil) < 4 + len(tambahan):
+            tambahan[int(pil) - 4][1](user, group)
         elif pil == "0":
             return
         else:
@@ -306,6 +312,9 @@ def main():
     while True:
         garis()
         print("SAMARATA - Satuan Masalah Arisan Bersara & Tabungan")
+        if PLUGINS:
+            print("Fitur tambahan: " + ", ".join(
+                getattr(m, "NAMA", m.__name__) for m in PLUGINS))
         print("1. Daftar")
         print("2. Login")
         print("0. Keluar")

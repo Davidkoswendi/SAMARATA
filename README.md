@@ -11,3 +11,7 @@ Fitur SKPL 3.1.1 (Pendaftaran, login, pengelolaan kelompok).
 
 ## Tes
     python -m unittest discover tests -v
+
+## Akun aktif
+Email / No. HP : 082114479342
+Kata sandi     : 12345678

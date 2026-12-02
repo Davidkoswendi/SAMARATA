@@ -20,8 +20,7 @@ Email / No. HP : 08112205439
 Kata Sandi     : 12345678
 
 # SAMARATA - Iuran & Verifikasi
-Fitur SKPL 3.1.2 (Pencatatan dan verifikasi iuran). Repo ini adalah plugin
-untuk `samarata-akun-kelompok`.
+Fitur SKPL 3.1.2 dan 3.1.6. Repo ini adalah plugin untuk `samarata-akun-kelompok`.
 
 ## Pemasangan
 Letakkan folder ini **sejajar** dengan `samarata-akun-kelompok`, lalu jalankan
@@ -30,6 +29,9 @@ Letakkan folder ini **sejajar** dengan `samarata-akun-kelompok`, lalu jalankan
 ## Fitur saat ini
 - Konfirmasi pembayaran + unggah bukti JPG/PNG (TC23-TC27)
 - Verifikasi/tolak oleh bendahara, status pembayaran (TC28-TC32)
+- Pencatatan atas nama anggota (TC33), denda keterlambatan (TC37)
+- Tabungan: setoran, penarikan, saldo terhadap target (TC34-TC36)
+- Keberatan dan koreksi sebagai transaksi baru (TC65-TC67)
 
 ## Tes
     python -m unittest discover tests -v

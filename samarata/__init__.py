@@ -1,0 +1,1 @@
+"""SAMARATA - platform pencatatan arisan & tabungan bersama (versi terminal)."""

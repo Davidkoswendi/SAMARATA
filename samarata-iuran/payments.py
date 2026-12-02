@@ -185,7 +185,8 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
         "id": pid, "group_id": group_id, "user_id": user["id"],
         "round_no": rnd, "amount": nominal, "expected": atur["iuran"],
         "paid_date": tgl.isoformat(), "method": metode, "proof": bukti,
-        "status": ST_MENUNGGU, "recorded_by": None,
+        "status": ST_MENUNGGU, "recorded_by": None, "kind": "iuran",
+        "fine": late_fine(g, tgl),
         "decided_by": None, "decided_at": None, "reject_reason": None,
         "created_at": db.now(),
     }

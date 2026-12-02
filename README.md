@@ -19,6 +19,15 @@ Kata sandi     : 12345678
 Email / No. HP : 08112205439
 Kata Sandi     : 12345678
 
+Email / No. HP : 08112275439 / rina@gmail.com
+Kata Sandi     : 12345678
+
+Email / No. HP : 08112225439 / budi@gmail.com
+Kata Sandi     : 12345678
+
+Email / No. HP : 08112295439 / siti@gmail.com
+Kata Sandi     : 12345678
+
 # SAMARATA - Iuran & Verifikasi
 Fitur SKPL 3.1.2 dan 3.1.6. Repo ini adalah plugin untuk `samarata-akun-kelompok`.
 

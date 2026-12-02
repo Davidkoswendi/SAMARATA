@@ -20,6 +20,27 @@
       "email": "hasna@gmail.com",
       "password_hash": "033684769a53da2bdeb89befa601792e$cf68872961a876a868225223bd20639ed9724ff4c075bee9c8353e3fdb914138",
       "created_at": "2026-12-02 19:12:24"
+    },
+    {
+      "id": 4,
+      "phone": "08112275439",
+      "email": "rina@gmail.com",
+      "password_hash": "8d138edf2533beb1f322235b00c38f29$4cb1bd305360d51758079760b871434c41c508a7fe1143812f3a5ca0f076d337",
+      "created_at": "2026-12-02 19:55:12"
+    },
+    {
+      "id": 5,
+      "phone": "08112225439",
+      "email": "budi@gmail.com",
+      "password_hash": "57abf3288862903245c5d58e3d6465dd$faf30b08b0e568a0b24c2fe4a7cb311335297d4f557d4e805d0c6aac5b20eacb",
+      "created_at": "2026-12-02 19:59:05"
+    },
+    {
+      "id": 6,
+      "phone": "08112295439",
+      "email": "siti@gmail.com",
+      "password_hash": "593dbcead6aab9dd44fb12827d3057f3$4c7f93af662bb24364928cb68944a52ba651249fbd2ad30a16867ed74e98d302",
+      "created_at": "2026-12-02 20:03:29"
     }
   ],
   "groups": [
@@ -53,6 +74,29 @@
           "set_at": "2026-12-02 19:15:19"
         }
       ]
+    },
+    {
+      "id": 3,
+      "name": "1",
+      "type": "Dana Liburan",
+      "mode": "tabungan",
+      "owner_id": 4,
+      "created_at": "2026-12-02 19:56:21",
+      "rules": {
+        "iuran": 100000,
+        "period": "Mingguan",
+        "due_day": 1,
+        "rounds": 5
+      },
+      "fee_history": [
+        {
+          "from_round": 1,
+          "type": "nominal",
+          "value": 10000,
+          "set_by": 4,
+          "set_at": "2026-12-02 19:57:53"
+        }
+      ]
     }
   ],
   "members": [
@@ -69,6 +113,27 @@
       "user_id": 3,
       "role": "ketua",
       "joined_at": "2026-12-02 19:14:24"
+    },
+    {
+      "id": 3,
+      "group_id": 3,
+      "user_id": 4,
+      "role": "ketua",
+      "joined_at": "2026-12-02 19:56:21"
+    },
+    {
+      "id": 4,
+      "group_id": 3,
+      "user_id": 5,
+      "role": "anggota",
+      "joined_at": "2026-12-02 20:02:41"
+    },
+    {
+      "id": 5,
+      "group_id": 3,
+      "user_id": 6,
+      "role": "anggota",
+      "joined_at": "2026-12-02 20:04:12"
     }
   ],
   "invitations": [
@@ -91,6 +156,16 @@
       "status": "aktif",
       "created_by": 2,
       "created_at": "2026-12-02 13:41:52"
+    },
+    {
+      "id": 3,
+      "group_id": 3,
+      "kind": "code",
+      "code": "FM6CF2",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 4,
+      "created_at": "2026-12-02 20:01:24"
     }
   ],
   "payments": [],
@@ -235,13 +310,175 @@
       "old": null,
       "new": "Rp10.000 per putaran",
       "time": "2026-12-02 19:15:19"
+    },
+    {
+      "id": 16,
+      "actor_id": 4,
+      "action": "REGISTER",
+      "detail": "Akun baru: rina@gmail.com",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 19:55:12"
+    },
+    {
+      "id": 17,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 19:55:56"
+    },
+    {
+      "id": 18,
+      "actor_id": 4,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok '1' (Dana Liburan)",
+      "old": null,
+      "new": "1",
+      "time": "2026-12-02 19:56:21"
+    },
+    {
+      "id": 19,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Nominal iuran kelompok '1'",
+      "old": null,
+      "new": "Rp100.000",
+      "time": "2026-12-02 19:57:53"
+    },
+    {
+      "id": 20,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Periode kelompok '1'",
+      "old": null,
+      "new": "Mingguan",
+      "time": "2026-12-02 19:57:53"
+    },
+    {
+      "id": 21,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Tanggal jatuh tempo kelompok '1'",
+      "old": null,
+      "new": "1",
+      "time": "2026-12-02 19:57:53"
+    },
+    {
+      "id": 22,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Jumlah putaran kelompok '1'",
+      "old": null,
+      "new": "5",
+      "time": "2026-12-02 19:57:53"
+    },
+    {
+      "id": 23,
+      "actor_id": 4,
+      "action": "ATUR_BIAYA_ADMIN",
+      "detail": "Biaya administrasi kelompok '1' (berlaku mulai putaran 1)",
+      "old": null,
+      "new": "Rp10.000 per putaran",
+      "time": "2026-12-02 19:57:53"
+    },
+    {
+      "id": 24,
+      "actor_id": 5,
+      "action": "REGISTER",
+      "detail": "Akun baru: budi@gmail.com",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 19:59:05"
+    },
+    {
+      "id": 25,
+      "actor_id": 5,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 19:59:37"
+    },
+    {
+      "id": 26,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 20:00:47"
+    },
+    {
+      "id": 27,
+      "actor_id": 4,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Kode undangan untuk kelompok #3",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 20:01:24"
+    },
+    {
+      "id": 28,
+      "actor_id": 5,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 20:02:25"
+    },
+    {
+      "id": 29,
+      "actor_id": 5,
+      "action": "GABUNG_KELOMPOK",
+      "detail": "Bergabung ke '1' lewat code",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 20:02:41"
+    },
+    {
+      "id": 30,
+      "actor_id": 6,
+      "action": "REGISTER",
+      "detail": "Akun baru: siti@gmail.com",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 20:03:29"
+    },
+    {
+      "id": 31,
+      "actor_id": 6,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 20:04:02"
+    },
+    {
+      "id": 32,
+      "actor_id": 6,
+      "action": "GABUNG_KELOMPOK",
+      "detail": "Bergabung ke '1' lewat code",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 20:04:12"
+    },
+    {
+      "id": 33,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-02 20:04:52"
     }
   ],
   "counters": {
-    "users": 3,
-    "logs": 15,
-    "groups": 2,
-    "members": 2,
-    "invitations": 2
+    "users": 6,
+    "logs": 33,
+    "groups": 3,
+    "members": 5,
+    "invitations": 3
   }
 }

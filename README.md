@@ -16,6 +16,9 @@ Fitur SKPL 3.1.1 (Pendaftaran, login, pengelolaan kelompok).
 Email / No. HP : 082114479342
 Kata sandi     : 12345678
 
+Email / No. HP : 08112205439
+Kata Sandi     : 12345678
+
 # SAMARATA - Iuran & Verifikasi
 Fitur SKPL 3.1.2 (Pencatatan dan verifikasi iuran). Repo ini adalah plugin
 untuk `samarata-akun-kelompok`.

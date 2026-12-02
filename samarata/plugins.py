@@ -35,5 +35,6 @@ def group_items(modul, user, group):
         try:
             items.extend(fn(user, group))
         except Exception as e:
-            print(f"[PERINGATAN] Menu dari '{m.__name__}' gagal: {e}")
+            nama = getattr(m, "__name__", repr(m))
+            print(f"[PERINGATAN] Menu dari '{nama}' gagal: {e}")
     return items

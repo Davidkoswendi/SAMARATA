@@ -1,5 +1,5 @@
 """SAMARATA - aplikasi terminal. Jalankan: python main.py"""
-from samarata import auth, groups
+from samarata import auth, groups, rules
 from samarata.ui import baca_sandi
 
 
@@ -33,6 +33,141 @@ def menu_login():
     return user
 
 
+# ---------- tampilan aturan ----------
+def cetak_aturan(a):
+    if a["diatur"]:
+        print(f"Nominal iuran       : {rules.format_rupiah(a['iuran'])}")
+        print(f"Periode             : {a['period']}")
+        print(f"Tanggal jatuh tempo : {a['due_day']}")
+        print(f"Jumlah putaran      : {a['rounds']}")
+    else:
+        print("Aturan iuran belum diatur oleh ketua.")
+    print(f"Biaya administrasi  : {a['fee_text']}")
+    print(f"Putaran selesai     : {a['completed_rounds']}")
+
+
+def gabung_dengan_pratinjau(user, kode):
+    """Tampilkan biaya administrasi SEBELUM bergabung (TC20)."""
+    ok, pesan, info = rules.preview_invitation(user, kode)
+    if not ok:
+        tampil(False, pesan)
+        return
+    garis()
+    print(f"Anda diundang ke: {info['name']} ({info['type']})")
+    print(f"Jumlah anggota  : {info['members']}")
+    cetak_aturan(info["aturan"])
+    garis()
+    if input("Gabung ke kelompok ini? (y/n): ").strip().lower() != "y":
+        print("Dibatalkan.")
+        return
+    ok, pesan, _ = groups.join(user, kode)
+    tampil(ok, pesan)
+
+
+# ---------- aturan kelompok ----------
+def _tanya(label, lama=None, teks=None):
+    """Tanya satu kolom. Saat mengedit, Enter kosong = pakai nilai lama."""
+    petunjuk = f" [{teks}]" if lama is not None else ""
+    nilai = input(f"{label}{petunjuk}: ").strip()
+    if nilai:
+        return nilai
+    return str(lama) if lama is not None else ""
+
+
+def pilih_biaya(lama_tipe=None, lama_nilai=None):
+    print("Jenis biaya administrasi:")
+    print("  1. Nominal tetap")
+    print("  2. Persentase dari dana yang diterima penerima")
+    nama = {rules.FEE_NOMINAL: "1", rules.FEE_PERSEN: "2"}
+    pil = input("Pilih jenis (nomor)"
+                + (f" [{nama[lama_tipe]}]" if lama_tipe else "") + ": ").strip()
+    tipe = {"1": rules.FEE_NOMINAL, "2": rules.FEE_PERSEN}.get(pil, lama_tipe or "")
+    # nilai lama hanya dipakai bila jenisnya tidak diganti
+    lama = lama_nilai if (lama_tipe == tipe and lama_nilai is not None) else None
+    if tipe == rules.FEE_PERSEN:
+        teks = f"{lama:g}%" if lama is not None else None
+        nilai = _tanya("Persentase (contoh 2)", lama, teks)
+    else:
+        teks = rules.format_rupiah(lama) if lama is not None else None
+        nilai = _tanya("Nominal (contoh Rp10.000)", lama, teks)
+    return tipe, nilai
+
+
+def menu_atur_lengkap(user, group, baru=False):
+    """Isi/ubah aturan. baru=True: dipanggil tepat setelah kelompok dibuat."""
+    gid = group["id"]
+    while True:
+        a = rules.get_rules(user, gid) or {}
+        ada = bool(a.get("diatur"))
+        garis()
+        print("ISI ATURAN KELOMPOK" if baru else "ATUR ATURAN KELOMPOK")
+        if ada:
+            print("(Kosongkan lalu Enter untuk memakai nilai saat ini)")
+
+        iuran = _tanya("Nominal iuran (contoh Rp100.000)",
+                       a.get("iuran") if ada else None,
+                       rules.format_rupiah(a["iuran"]) if ada else None)
+        tipe, nilai = pilih_biaya(a.get("fee_type") if ada else None,
+                                  a.get("fee_value") if ada else None)
+        print("Periode: " + ", ".join(f"{i}. {p}"
+                                      for i, p in enumerate(rules.PERIODS, 1)))
+        lama_periode = a.get("period") if ada else None
+        pp = input("Pilih periode (nomor)"
+                   + (f" [{lama_periode}]" if lama_periode else "") + ": ").strip()
+        if pp.isdigit() and 1 <= int(pp) <= len(rules.PERIODS):
+            periode = rules.PERIODS[int(pp) - 1]
+        else:
+            periode = lama_periode or ""
+        tanggal = _tanya("Tanggal jatuh tempo (1-31)",
+                         a.get("due_day") if ada else None,
+                         a.get("due_day") if ada else None)
+        putaran = _tanya("Jumlah putaran",
+                         a.get("rounds") if ada else None,
+                         a.get("rounds") if ada else None)
+
+        ok, pesan, hasil = rules.set_rules(user, gid, iuran, tipe, nilai,
+                                           periode, tanggal, putaran)
+        tampil(ok, pesan)
+        if ok:
+            garis()
+            cetak_aturan(hasil)
+            return
+        if input("Coba isi ulang? (y/n): ").strip().lower() != "y":
+            if baru:
+                print("Aturan bisa diatur nanti: Buka Kelompok > Aturan Kelompok.")
+            return
+
+
+def menu_aturan(user, group):
+    gid = group["id"]
+    while True:
+        ketua = groups.get_role(user["id"], gid) == groups.ROLE_KETUA
+        garis()
+        print(f"ATURAN KELOMPOK - {group['name']}")
+        cetak_aturan(rules.get_rules(user, gid))
+        if ketua:
+            print("\n1. Atur Aturan Lengkap")
+            print("2. Ubah Biaya Administrasi")
+            print("3. Tandai Putaran Selesai (simulasi)")
+        print("0. Kembali")
+        pil = input("Pilih menu: ").strip()
+        if pil == "1" and ketua:
+            menu_atur_lengkap(user, group)
+        elif pil == "2" and ketua:
+            garis()
+            a = rules.get_rules(user, gid)
+            tipe, nilai = pilih_biaya(a.get("fee_type"), a.get("fee_value"))
+            ok, pesan, _ = rules.set_admin_fee(user, gid, tipe, nilai)
+            tampil(ok, pesan)
+        elif pil == "3" and ketua:
+            ok, pesan = rules.complete_round(user, gid)
+            tampil(ok, pesan)
+        elif pil == "0":
+            return
+        else:
+            print("Menu tidak tersedia.")
+
+
 # ---------- kelompok ----------
 def menu_buat_kelompok(user):
     garis()
@@ -44,16 +179,17 @@ def menu_buat_kelompok(user):
     nama = input("Nama kelompok       : ")
     pil = input("Pilih jenis (nomor) : ").strip()
     tipe = jenis[int(pil) - 1] if pil.isdigit() and 1 <= int(pil) <= len(jenis) else ""
-    ok, pesan, _ = groups.create_group(user, nama, tipe)
+    ok, pesan, group = groups.create_group(user, nama, tipe)
     tampil(ok, pesan)
+    if ok:
+        menu_atur_lengkap(user, group, baru=True)  # langsung isi aturan
 
 
 def menu_gabung(user):
     garis()
     print("GABUNG KELOMPOK")
     kode = input("Masukkan kode atau tautan undangan: ")
-    ok, pesan, _ = groups.join(user, kode)
-    tampil(ok, pesan)
+    gabung_dengan_pratinjau(user, kode)
 
 
 def menu_undangan_masuk(user):
@@ -65,11 +201,9 @@ def menu_undangan_masuk(user):
         return
     for i, p in enumerate(pending, 1):
         print(f"{i}. {p['group']['name']} ({p['group']['type']})")
-    pil = input("Nomor undangan yang diterima (Enter = kembali): ").strip()
+    pil = input("Nomor undangan yang dibuka (Enter = kembali): ").strip()
     if pil.isdigit() and 1 <= int(pil) <= len(pending):
-        kode = pending[int(pil) - 1]["invitation"]["code"]
-        ok, pesan, _ = groups.join(user, kode)
-        tampil(ok, pesan)
+        gabung_dengan_pratinjau(user, pending[int(pil) - 1]["invitation"]["code"])
 
 
 def menu_undang(user, group):
@@ -110,6 +244,7 @@ def menu_kelompok(user, group):
         print("1. Lihat Anggota")
         if groups.can_invite(user, group["id"]):  # TC15: hanya ketua
             print("2. Undang Anggota")
+        print("3. Aturan Kelompok")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1":
@@ -117,6 +252,8 @@ def menu_kelompok(user, group):
                 print(f"- {m['email']} ({m['phone']}) - {m['role']}")
         elif pil == "2" and groups.can_invite(user, group["id"]):
             menu_undang(user, group)
+        elif pil == "3":
+            menu_aturan(user, group)
         elif pil == "0":
             return
         else:

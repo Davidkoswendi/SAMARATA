@@ -1,3 +1,5 @@
+import contextlib
+import io
 import sys
 import tempfile
 import types
@@ -12,8 +14,11 @@ class TestPlugins(unittest.TestCase):
         ok = types.SimpleNamespace(group_menu=lambda u, g: [("A", print)])
         rusak = types.SimpleNamespace(group_menu=lambda u, g: 1 / 0)
         tanpa = types.SimpleNamespace()
-        items = plugins.group_items([ok, rusak, tanpa], {}, {})
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            items = plugins.group_items([ok, rusak, tanpa], {}, {})
         self.assertEqual([i[0] for i in items], ["A"])
+        self.assertIn("[PERINGATAN]", buf.getvalue())
 
     def test_folder_kosong(self):
         with tempfile.TemporaryDirectory() as d:

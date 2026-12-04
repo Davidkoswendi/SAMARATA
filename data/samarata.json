@@ -170,7 +170,21 @@
   ],
   "payments": [],
   "savings": [],
-  "draws": [],
+  "draws": [
+    {
+      "id": 1,
+      "group_id": 1,
+      "round_no": 1,
+      "winner_id": 2,
+      "participants": [
+        2
+      ],
+      "display": "animasi",
+      "by": 2,
+      "time": "2026-12-04 20:44:38",
+      "digest": "0a134319af9dabc82057dc0c9938ddc42a954a935cbe2e32bda1c60d2fac4f5d"
+    }
+  ],
   "swaps": [],
   "auctions": [],
   "notifications": [],
@@ -472,13 +486,32 @@
       "old": null,
       "new": null,
       "time": "2026-12-02 20:04:52"
+    },
+    {
+      "id": 34,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-04 20:44:04"
+    },
+    {
+      "id": 35,
+      "actor_id": 2,
+      "action": "UNDIAN",
+      "detail": "Undian putaran 1 kelompok '1': 1 peserta, pemenang d@gmail.com",
+      "old": null,
+      "new": "d@gmail.com",
+      "time": "2026-12-04 20:44:38"
     }
   ],
   "counters": {
     "users": 6,
-    "logs": 33,
+    "logs": 35,
     "groups": 3,
     "members": 5,
-    "invitations": 3
+    "invitations": 3,
+    "draws": 1
   }
 }

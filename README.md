@@ -44,3 +44,20 @@ Letakkan folder ini **sejajar** dengan `samarata-akun-kelompok`, lalu jalankan
 
 ## Tes
     python -m unittest discover tests -v
+
+# SAMARATA - Undian & Giliran
+Fitur SKPL 3.1.3. Repo ini adalah plugin untuk `samarata-akun-kelompok`.
+
+## Pemasangan
+Letakkan folder ini **sejajar** dengan `samarata-akun-kelompok` (dan
+`samarata-iuran`), lalu jalankan `python main.py` dari repo inti.
+
+## Fitur
+- Undian acak hanya untuk anggota yang belum menang, hasil permanen (TC38-TC40)
+- Penyerahan dana dengan potongan biaya administrasi (TC41)
+- Mode urutan tetap (TC43), animasi undian (TC44)
+- Pertukaran giliran dengan persetujuan anggota tujuan dan ketua (TC45-TC46)
+- Lelang nomor urut (TC47-TC48), pembatasan peran ketua (TC49)
+
+## Tes
+    python -m unittest discover tests -v

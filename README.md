@@ -61,3 +61,24 @@ Letakkan folder ini **sejajar** dengan `samarata-akun-kelompok` (dan
 
 ## Tes
     python -m unittest discover tests -v
+
+# SAMARATA
+Platform pencatatan arisan dan tabungan bersama (versi terminal Python).
+
+## Struktur
+- `samarata/`          inti: akun, kelompok, undangan, aturan (SKPL 3.1.1)
+- `samarata_iuran/`    iuran, verifikasi, tabungan, keberatan (SKPL 3.1.2, 3.1.6)
+- `samarata_undian/`   undian, giliran, pertukaran, lelang (SKPL 3.1.3)
+- `samarata_laporan/`  pengingat, notifikasi, dasbor, riwayat, log, ekspor (SKPL 3.1.4-3.1.5)
+- `tests/`             tes otomatis
+
+Fitur tambahan dimuat otomatis oleh `samarata/plugins.py`.
+
+## Persiapan
+    pip install -r requirements.txt
+
+## Menjalankan
+    python main.py
+
+## Tes
+    python -m unittest discover tests -v

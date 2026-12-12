@@ -35,12 +35,8 @@ class TestGroups(unittest.TestCase):
         daftar = groups.my_groups(self.rina)
         self.assertEqual([x["group"]["id"] for x in daftar], [g["id"]])
 
-    def test_tc09_empat_jenis(self):
-        self.assertEqual(
-            set(groups.GROUP_TYPES),
-            {"Arisan Keluarga", "Dana Kurban", "Dana Liburan",
-             "Kegiatan Lingkungan"},
-        )
+    def test_tc09_dua_jenis(self):
+        self.assertEqual(set(groups.GROUP_TYPES), {"Arisan", "Tabungan"})
         for jenis in groups.GROUP_TYPES:
             ok, _, g = groups.create_group(self.rina, f"Grup {jenis}", jenis)
             self.assertTrue(ok)

@@ -21,10 +21,10 @@ def group_menu(user, group):
         ]
         if bendahara:
             items += [
-                ("Verifikasi Pembayaran (bendahara)", ui.menu_verifikasi),
-                ("Catat Pembayaran atas Nama Anggota (bendahara)",
+                ("Verifikasi Pembayaran (bendahara atau ketua)", ui.menu_verifikasi),
+                ("Catat Pembayaran atas Nama Anggota (bendahara atau ketua)",
                  ui_lanjut.menu_catat_atas_nama),
-                ("Tindak Lanjut Keberatan (bendahara)",
+                ("Tindak Lanjut Keberatan (bendahara atau ketua)",
                  ui_lanjut.menu_keberatan_bendahara),
             ]
         if ketua:

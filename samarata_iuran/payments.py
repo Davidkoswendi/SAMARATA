@@ -3,7 +3,7 @@ import calendar
 import os
 import re
 import shutil
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from samarata import db
@@ -111,14 +111,19 @@ def _cek_bukti(path_text):
 def current_round(group) -> int:
     return group.get("completed_rounds", 0) + 1
 
-def late_fine(group, paid) -> int:
-    """Denda keterlambatan bila diaktifkan ketua dan tanggal bayar lewat
-    jatuh tempo (TC37). 0 bila tidak ada denda."""
+def late_fine(group, paid, user_id=None) -> int:
+    """Denda manual per anggota atau denda otomatis setelah masa tenggang."""
     lf = group.get("late_fee") or {}
+    manual = lf.get("manual_fines", {})
+    if user_id is not None:
+        manual_amount = manual.get(str(user_id))
+        if manual_amount:
+            return int(manual_amount)
     if not lf.get("enabled"):
         return 0
     due = due_date(group, paid)
-    return lf["amount"] if due and paid > due else 0
+    grace = lf.get("grace_days", 0)
+    return lf["amount"] if due and paid > due + timedelta(days=grace) else 0
 
 
 def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
@@ -186,7 +191,7 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
         "round_no": rnd, "amount": nominal, "expected": atur["iuran"],
         "paid_date": tgl.isoformat(), "method": metode, "proof": bukti,
         "status": ST_MENUNGGU, "recorded_by": None, "kind": "iuran",
-        "fine": late_fine(g, tgl),
+        "fine": late_fine(g, tgl, user["id"]),
         "decided_by": None, "decided_at": None, "reject_reason": None,
         "created_at": db.now(),
     }

@@ -101,6 +101,84 @@
           "set_at": "2026-12-02 19:57:53"
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "1",
+      "type": "Arisan",
+      "mode": "arisan",
+      "owner_id": 4,
+      "created_at": "2026-12-12 10:15:03",
+      "rules": {
+        "iuran": 100,
+        "period": "Mingguan",
+        "due_day": 3,
+        "rounds": 3
+      },
+      "fee_history": [
+        {
+          "from_round": 1,
+          "type": "persentase",
+          "value": 2.0,
+          "set_by": 4,
+          "set_at": "2026-12-12 10:16:09"
+        }
+      ],
+      "completed_rounds": 1,
+      "late_fee": {
+        "enabled": true,
+        "amount": 2222,
+        "grace_days": 2,
+        "manual_fines": {}
+      }
+    },
+    {
+      "id": 5,
+      "name": "2",
+      "type": "Tabungan",
+      "mode": "tabungan",
+      "owner_id": 4,
+      "created_at": "2026-12-12 10:16:36"
+    },
+    {
+      "id": 6,
+      "name": "2",
+      "type": "Tabungan",
+      "mode": "tabungan",
+      "owner_id": 4,
+      "created_at": "2026-12-12 10:17:40"
+    },
+    {
+      "id": 7,
+      "name": "xsz",
+      "type": "Tabungan",
+      "mode": "tabungan",
+      "owner_id": 4,
+      "created_at": "2026-12-12 10:32:18",
+      "target": 111,
+      "rules": {
+        "iuran": 22344,
+        "period": "Bulanan",
+        "due_day": 1,
+        "rounds": 1
+      },
+      "fee_history": [
+        {
+          "from_round": 1,
+          "type": "nominal",
+          "value": 0,
+          "set_by": 4,
+          "set_at": "2026-12-12 10:32:18"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "xsssx",
+      "type": "Arisan",
+      "mode": "arisan",
+      "owner_id": 4,
+      "created_at": "2026-12-12 10:32:29"
     }
   ],
   "members": [
@@ -138,6 +216,41 @@
       "user_id": 6,
       "role": "anggota",
       "joined_at": "2026-12-02 20:04:12"
+    },
+    {
+      "id": 6,
+      "group_id": 4,
+      "user_id": 4,
+      "role": "ketua",
+      "joined_at": "2026-12-12 10:15:03"
+    },
+    {
+      "id": 7,
+      "group_id": 5,
+      "user_id": 4,
+      "role": "ketua",
+      "joined_at": "2026-12-12 10:16:36"
+    },
+    {
+      "id": 8,
+      "group_id": 6,
+      "user_id": 4,
+      "role": "ketua",
+      "joined_at": "2026-12-12 10:17:40"
+    },
+    {
+      "id": 9,
+      "group_id": 7,
+      "user_id": 4,
+      "role": "ketua",
+      "joined_at": "2026-12-12 10:32:18"
+    },
+    {
+      "id": 10,
+      "group_id": 8,
+      "user_id": 4,
+      "role": "ketua",
+      "joined_at": "2026-12-12 10:32:29"
     }
   ],
   "invitations": [
@@ -170,9 +283,49 @@
       "status": "aktif",
       "created_by": 4,
       "created_at": "2026-12-02 20:01:24"
+    },
+    {
+      "id": 4,
+      "group_id": 4,
+      "kind": "code",
+      "code": "3HQCFW",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 4,
+      "created_at": "2026-12-12 11:23:36"
+    },
+    {
+      "id": 5,
+      "group_id": 4,
+      "kind": "link",
+      "code": "BGVTSCELHE",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 4,
+      "created_at": "2026-12-12 11:23:43"
     }
   ],
-  "payments": [],
+  "payments": [
+    {
+      "id": 1,
+      "group_id": 4,
+      "user_id": 4,
+      "round_no": 2,
+      "amount": 3,
+      "expected": 100,
+      "paid_date": "2022-12-04",
+      "method": "E-Money",
+      "proof": null,
+      "status": "lunas",
+      "recorded_by": null,
+      "kind": "iuran",
+      "fine": 0,
+      "decided_by": 4,
+      "decided_at": "2026-12-12 16:22:32",
+      "reject_reason": null,
+      "created_at": "2026-12-12 16:19:27"
+    }
+  ],
   "savings": [],
   "draws": [
     {
@@ -207,6 +360,70 @@
       "read": true,
       "sent_on": null,
       "created_at": "2026-12-05 21:13:43"
+    },
+    {
+      "id": 2,
+      "user_id": 3,
+      "to_phone": "08112205439",
+      "group_id": 2,
+      "kind": "tunggakan",
+      "key": "tunggak:2:2026-12-10:2026-12-12",
+      "channel": "whatsapp (simulasi)",
+      "message": "Tunggakan: iuran '1' putaran 1 terlambat 2 hari. Segera lakukan pembayaran.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": false,
+      "sent_on": "2026-12-12",
+      "created_at": "2026-12-12 10:51:56"
+    },
+    {
+      "id": 3,
+      "user_id": 4,
+      "to_phone": "08112275439",
+      "group_id": 4,
+      "kind": "tunggakan",
+      "key": "tunggak:4:2026-12-03:2026-12-12",
+      "channel": "whatsapp (simulasi)",
+      "message": "Tunggakan: iuran '1' putaran 1 terlambat 9 hari. Segera lakukan pembayaran.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": "2026-12-12",
+      "created_at": "2026-12-12 10:51:56"
+    },
+    {
+      "id": 4,
+      "user_id": 4,
+      "to_phone": "08112275439",
+      "group_id": 4,
+      "kind": "pembayaran_masuk",
+      "key": "masuk:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Pembayaran masuk di '1': rina@gmail.com melaporkan Rp3 (putaran 2). Mohon diverifikasi.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-12 16:19:28"
+    },
+    {
+      "id": 5,
+      "user_id": 4,
+      "to_phone": "08112275439",
+      "group_id": 4,
+      "kind": "pembayaran_diverifikasi",
+      "key": "verif:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Pembayaran Anda Rp3 untuk putaran 2 di '1' telah diverifikasi (lunas).",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-12 16:22:32"
     }
   ],
   "objections": [],
@@ -561,15 +778,340 @@
       "old": null,
       "new": "laporan-1-20261205.xlsx",
       "time": "2026-12-05 21:20:43"
+    },
+    {
+      "id": 40,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 10:07:42"
+    },
+    {
+      "id": 41,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 10:14:54"
+    },
+    {
+      "id": 42,
+      "actor_id": 4,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok '1' (Arisan)",
+      "old": null,
+      "new": "1",
+      "time": "2026-12-12 10:15:03"
+    },
+    {
+      "id": 43,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Nominal iuran kelompok '1'",
+      "old": null,
+      "new": "Rp100",
+      "time": "2026-12-12 10:16:09"
+    },
+    {
+      "id": 44,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Periode kelompok '1'",
+      "old": null,
+      "new": "Mingguan",
+      "time": "2026-12-12 10:16:09"
+    },
+    {
+      "id": 45,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Tanggal jatuh tempo kelompok '1'",
+      "old": null,
+      "new": "3",
+      "time": "2026-12-12 10:16:09"
+    },
+    {
+      "id": 46,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Jumlah putaran kelompok '1'",
+      "old": null,
+      "new": "3",
+      "time": "2026-12-12 10:16:09"
+    },
+    {
+      "id": 47,
+      "actor_id": 4,
+      "action": "ATUR_BIAYA_ADMIN",
+      "detail": "Biaya administrasi kelompok '1' (berlaku mulai putaran 1)",
+      "old": null,
+      "new": "2% dari dana yang diterima penerima",
+      "time": "2026-12-12 10:16:09"
+    },
+    {
+      "id": 48,
+      "actor_id": 4,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok '2' (Tabungan)",
+      "old": null,
+      "new": "2",
+      "time": "2026-12-12 10:16:36"
+    },
+    {
+      "id": 49,
+      "actor_id": 4,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok '2' (Tabungan)",
+      "old": null,
+      "new": "2",
+      "time": "2026-12-12 10:17:40"
+    },
+    {
+      "id": 50,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 10:31:50"
+    },
+    {
+      "id": 51,
+      "actor_id": 4,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok 'xsz' (Tabungan)",
+      "old": null,
+      "new": "xsz",
+      "time": "2026-12-12 10:32:18"
+    },
+    {
+      "id": 52,
+      "actor_id": 4,
+      "action": "ATUR_TARGET",
+      "detail": "Target dana 'xsz'",
+      "old": null,
+      "new": "Rp111",
+      "time": "2026-12-12 10:32:18"
+    },
+    {
+      "id": 53,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Nominal iuran kelompok 'xsz'",
+      "old": null,
+      "new": "Rp22.344",
+      "time": "2026-12-12 10:32:18"
+    },
+    {
+      "id": 54,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Periode kelompok 'xsz'",
+      "old": null,
+      "new": "Bulanan",
+      "time": "2026-12-12 10:32:18"
+    },
+    {
+      "id": 55,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Tanggal jatuh tempo kelompok 'xsz'",
+      "old": null,
+      "new": "1",
+      "time": "2026-12-12 10:32:18"
+    },
+    {
+      "id": 56,
+      "actor_id": 4,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Jumlah putaran kelompok 'xsz'",
+      "old": null,
+      "new": "1",
+      "time": "2026-12-12 10:32:18"
+    },
+    {
+      "id": 57,
+      "actor_id": 4,
+      "action": "ATUR_BIAYA_ADMIN",
+      "detail": "Biaya administrasi kelompok 'xsz' (berlaku mulai putaran 1)",
+      "old": null,
+      "new": "Rp0 per putaran",
+      "time": "2026-12-12 10:32:18"
+    },
+    {
+      "id": 58,
+      "actor_id": 4,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok 'xsssx' (Arisan)",
+      "old": null,
+      "new": "xsssx",
+      "time": "2026-12-12 10:32:29"
+    },
+    {
+      "id": 59,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 10:37:54"
+    },
+    {
+      "id": 60,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 10:51:48"
+    },
+    {
+      "id": 61,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 11:23:21"
+    },
+    {
+      "id": 62,
+      "actor_id": 4,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Kode undangan untuk kelompok #4",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 11:23:36"
+    },
+    {
+      "id": 63,
+      "actor_id": 4,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Tautan undangan untuk kelompok #4",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 11:23:43"
+    },
+    {
+      "id": 64,
+      "actor_id": 4,
+      "action": "PUTARAN_SELESAI",
+      "detail": "Putaran 1 kelompok '1' selesai",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 16:17:24"
+    },
+    {
+      "id": 65,
+      "actor_id": 4,
+      "action": "KONFIRMASI_PEMBAYARAN",
+      "detail": "Putaran 2 kelompok '1': Rp3 via E-Money",
+      "old": null,
+      "new": "menunggu verifikasi",
+      "time": "2026-12-12 16:19:27"
+    },
+    {
+      "id": 66,
+      "actor_id": 4,
+      "action": "VERIFIKASI_PEMBAYARAN",
+      "detail": "Pembayaran #1 putaran 2",
+      "old": "menunggu verifikasi",
+      "new": "lunas",
+      "time": "2026-12-12 16:22:32"
+    },
+    {
+      "id": 67,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 16:31:27"
+    },
+    {
+      "id": 68,
+      "actor_id": 4,
+      "action": "ATUR_DENDA",
+      "detail": "Denda keterlambatan kelompok '1'",
+      "old": "Nonaktif",
+      "new": "Aktif: Rp5.000 per keterlambatan",
+      "time": "2026-12-12 16:44:01"
+    },
+    {
+      "id": 69,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 16:52:30"
+    },
+    {
+      "id": 70,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 16:56:59"
+    },
+    {
+      "id": 71,
+      "actor_id": 4,
+      "action": "ATUR_DENDA",
+      "detail": "Denda keterlambatan kelompok '1'",
+      "old": "Aktif: Rp5.000 per keterlambatan",
+      "new": "Nonaktif",
+      "time": "2026-12-12 16:57:20"
+    },
+    {
+      "id": 72,
+      "actor_id": 4,
+      "action": "ATUR_DENDA",
+      "detail": "Denda keterlambatan kelompok '1'",
+      "old": "Nonaktif",
+      "new": "Aktif: Rp2.222 per keterlambatan",
+      "time": "2026-12-12 16:57:32"
+    },
+    {
+      "id": 73,
+      "actor_id": 4,
+      "action": "HAPUS_DENDA_MANUAL",
+      "detail": "Denda manual kelompok '1': Semua denda manual dibebaskan.",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 16:59:52"
+    },
+    {
+      "id": 74,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 17:06:00"
+    },
+    {
+      "id": 75,
+      "actor_id": 4,
+      "action": "HAPUS_DENDA_MANUAL",
+      "detail": "Denda manual kelompok '1': Semua denda manual dibebaskan.",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 17:06:44"
     }
   ],
   "counters": {
     "users": 6,
-    "logs": 39,
-    "groups": 3,
-    "members": 5,
-    "invitations": 3,
+    "logs": 75,
+    "groups": 8,
+    "members": 10,
+    "invitations": 5,
     "draws": 1,
-    "notifications": 1
+    "notifications": 5,
+    "payments": 1
   }
 }

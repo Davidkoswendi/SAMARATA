@@ -4,13 +4,18 @@ import secrets
 from . import db
 from .auth import PHONE_RE, normalize_phone
 
-# Jenis kelompok sesuai SKPL 3.1.1c.
-# "mode" (arisan/tabungan) adalah asumsi untuk dipakai di fitur berikutnya.
+# Jenis kelompok yang tersedia untuk pilihan pengguna.
 GROUP_TYPES = {
-    "Arisan Keluarga": "arisan",
-    "Dana Kurban": "tabungan",
-    "Dana Liburan": "tabungan",
-    "Kegiatan Lingkungan": "arisan",
+    "Arisan": "arisan",
+    "Tabungan": "tabungan",
+}
+
+# Nama lama dipertahankan agar data lama dan panggilan API lama tetap berlaku.
+LEGACY_GROUP_TYPES = {
+    "Arisan Keluarga": "Arisan",
+    "Dana Kurban": "Tabungan",
+    "Dana Liburan": "Tabungan",
+    "Kegiatan Lingkungan": "Arisan",
 }
 
 ROLE_KETUA = "ketua"
@@ -90,11 +95,13 @@ def create_group(user, name: str, type_name: str):
     if len(name) > MAX_NAME:
         return False, f"Nama kelompok maksimal {MAX_NAME} karakter.", None
 
-    canon = {t.lower(): t for t in GROUP_TYPES}
+    canon = {t.lower(): t for t in {**LEGACY_GROUP_TYPES, **GROUP_TYPES}}
     if type_name.lower() not in canon:
         daftar = ", ".join(GROUP_TYPES)
         return False, f"Jenis kelompok tidak tersedia. Pilih: {daftar}.", None
     type_name = canon[type_name.lower()]
+    if type_name in LEGACY_GROUP_TYPES:
+        type_name = LEGACY_GROUP_TYPES[type_name]
 
     data = db.load()
     group = {

@@ -208,7 +208,23 @@ class TestLanjutan(unittest.TestCase):
         self.assertFalse(treasury.set_late_fee(self.budi, self.gid, True, "Rp5.000")[0])
         self.assertFalse(treasury.set_late_fee(self.rina, self.gid, True, "abc")[0])
         self.assertFalse(treasury.set_late_fee(self.rina, self.tid, True, "Rp5.000")[0])
-        self.assertIsNone(treasury.get_late_fee(self.dewi, self.gid))
+        self.assertIsNone(treasury.get_late_fee(self.dewi, self.tid))
+
+    def test_denda_manual_per_anggota(self):
+        ok, pesan = treasury.set_manual_late_fee(
+            self.rina, self.gid, self.budi["id"], "Rp10.000")
+        self.assertTrue(ok)
+        self.assertIn("Rp10.000", pesan)
+        info = treasury.get_late_fee(self.rina, self.gid)
+        self.assertIn({"user_id": self.budi["id"],
+                       "email": "budi@email.com", "amount": 10000},
+                      info["manual_fines"])
+        rec = self.bayar(self.budi, tanggal="4 Desember 2026")[2]
+        self.assertEqual(rec["fine"], 10000)
+        ok, _ = treasury.clear_manual_late_fee(
+            self.rina, self.gid, self.budi["id"])
+        self.assertTrue(ok)
+        self.assertEqual(treasury.get_late_fee(self.rina, self.gid)["manual_fines"], [])
 
     # ================= TC65-TC67 =================
     def test_tc65_ajukan(self):

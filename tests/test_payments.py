@@ -34,7 +34,7 @@ class TestPayments(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["SAMARATA_DB"] = os.path.join(self.tmp.name, "t.json")
-        os.environ.pop("SAMARATA_TODAY", None)
+        os.environ["SAMARATA_TODAY"] = "4 Desember 2026"
         for hp, em in (("081234567890", "rina@email.com"),
                        ("081298765432", "budi@email.com"),
                        ("081211112222", "siti@email.com"),
@@ -52,6 +52,7 @@ class TestPayments(unittest.TestCase):
         groups.join(self.siti, kode)
 
     def tearDown(self):
+        os.environ.pop("SAMARATA_TODAY", None)
         self.tmp.cleanup()
 
     def file(self, nama, isi):

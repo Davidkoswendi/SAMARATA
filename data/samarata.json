@@ -81,6 +81,26 @@
       "status": "aktif",
       "created_by": 2,
       "created_at": "2026-12-12 22:03:00"
+    },
+    {
+      "id": 2,
+      "group_id": 1,
+      "kind": "code",
+      "code": "JN8FPW",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 1,
+      "created_at": "2026-12-12 22:21:44"
+    },
+    {
+      "id": 3,
+      "group_id": 1,
+      "kind": "link",
+      "code": "URA9XW6TJC",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 1,
+      "created_at": "2026-12-12 22:29:08"
     }
   ],
   "payments": [],
@@ -288,14 +308,41 @@
       "old": null,
       "new": null,
       "time": "2026-12-12 22:07:08"
+    },
+    {
+      "id": 23,
+      "actor_id": 1,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Kode undangan untuk kelompok #1",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:21:44"
+    },
+    {
+      "id": 24,
+      "actor_id": 1,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Tautan undangan untuk kelompok #1",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:29:08"
+    },
+    {
+      "id": 25,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:44:03"
     }
   ],
   "handovers": [],
   "counters": {
     "users": 2,
-    "logs": 22,
+    "logs": 25,
     "groups": 2,
     "members": 3,
-    "invitations": 1
+    "invitations": 3
   }
 }

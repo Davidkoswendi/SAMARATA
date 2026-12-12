@@ -30,7 +30,8 @@
         "rounds": 5
       },
       "turn_order": [],
-      "turn_mode": "undian"
+      "turn_mode": "undian",
+      "completed_rounds": 1
     },
     {
       "id": 2,
@@ -335,12 +336,30 @@
       "old": null,
       "new": null,
       "time": "2026-12-12 22:44:03"
+    },
+    {
+      "id": 26,
+      "actor_id": 1,
+      "action": "PUTARAN_SELESAI",
+      "detail": "Putaran 1 kelompok 'Arisan gacor' selesai",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:45:46"
+    },
+    {
+      "id": 27,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:46:11"
     }
   ],
   "handovers": [],
   "counters": {
     "users": 2,
-    "logs": 25,
+    "logs": 27,
     "groups": 2,
     "members": 3,
     "invitations": 3

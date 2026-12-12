@@ -32,8 +32,7 @@ def build_report(user, gid):
                      ("Periode", a["period"]),
                      ("Tanggal jatuh tempo", str(a["due_day"])),
                      ("Jumlah putaran", str(a["rounds"]))]
-        info += [("Biaya administrasi", a["fee_text"]),
-                 ("Putaran selesai", str(a["completed_rounds"]))]
+        info += [("Putaran selesai", str(a["completed_rounds"]))]
         if dash.get("diatur"):
             info += [
                 ("Putaran berjalan", f"{dash['round']} dari {dash['total_rounds']}"),
@@ -52,10 +51,9 @@ def build_report(user, gid):
         tables.append({
             "title": "Riwayat Penerima Dana",
             "columns": ["Putaran", "Penerima", "Dana Terkumpul",
-                        "Biaya Administrasi", "Jumlah Bersih", "Waktu"],
+                        "Jumlah Bersih", "Waktu"],
             "rows": [[h["round_no"], emails.get(h["recipient_id"], "?"),
                       rules.format_rupiah(h["collected"]),
-                      rules.format_rupiah(h["fee_amount"]),
                       rules.format_rupiah(h["net"]), h["time"]]
                      for h in data.get("handovers", []) if h["group_id"] == gid]})
     rows = history.entries(data, gid)

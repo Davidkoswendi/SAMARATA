@@ -36,7 +36,6 @@ class TestRules(unittest.TestCase):
         a = rules.get_rules(self.rina, self.gid)
         self.assertTrue(a["diatur"])
         self.assertEqual(a["iuran"], 100000)
-        self.assertEqual(a["fee_value"], 10000)
         self.assertEqual(a["period"], "Bulanan")
         self.assertEqual(a["due_day"], 5)
         self.assertEqual(a["rounds"], 10)
@@ -70,34 +69,19 @@ class TestRules(unittest.TestCase):
         ok, _, _ = rules.set_admin_fee(self.budi, self.gid,
                                        rules.FEE_NOMINAL, "Rp10.000")
         self.assertFalse(ok)
-        aksi = [l["action"] for l in db.load()["logs"]]
-        self.assertIn("AKSES_DITOLAK", aksi)
         self.assertFalse(rules.get_rules(self.rina, self.gid)["diatur"])
 
     # ---- TC18 / TC19 ----
-    def test_tc18_nominal_tetap(self):
+    def test_tc18_biaya_administrasi_dinonaktifkan(self):
         ok, _, _ = rules.set_admin_fee(self.rina, self.gid,
                                        rules.FEE_NOMINAL, "Rp10.000")
-        self.assertTrue(ok)
-        a = rules.get_rules(self.rina, self.gid)
-        self.assertEqual(a["fee_type"], "nominal")
-        self.assertEqual(a["fee_value"], 10000)
-        self.assertIn("Rp10.000 per putaran", a["fee_text"])
+        self.assertFalse(ok)
 
-    def test_tc19_persentase(self):
+    def test_tc19_biaya_persentase_dinonaktifkan(self):
         ok, _, _ = rules.set_admin_fee(self.rina, self.gid,
                                        rules.FEE_PERSEN, "2%")
-        self.assertTrue(ok)
-        a = rules.get_rules(self.rina, self.gid)
-        self.assertEqual(a["fee_type"], "persentase")
-        self.assertEqual(a["fee_value"], 2)
-        self.assertEqual(a["fee_text"], "2% dari dana yang diterima penerima")
+        self.assertFalse(ok)
 
-    def test_persentase_di_luar_batas(self):
-        for buruk in ("101%", "-1", "abc"):
-            ok, _, _ = rules.set_admin_fee(self.rina, self.gid,
-                                           rules.FEE_PERSEN, buruk)
-            self.assertFalse(ok, buruk)
 
     # ---- TC20 / TC21 ----
     def test_tc20_tampil_sebelum_bergabung(self):
@@ -105,7 +89,6 @@ class TestRules(unittest.TestCase):
         ok, _, info = rules.preview_invitation(self.siti, self.kode)
         self.assertTrue(ok)
         self.assertEqual(info["name"], "Arisan Keluarga")
-        self.assertIn("Rp10.000 per putaran", info["aturan"]["fee_text"])
         self.assertIsNone(groups.get_role(self.siti["id"], self.gid))  # belum gabung
 
     def test_tc20_kode_salah(self):
@@ -114,29 +97,21 @@ class TestRules(unittest.TestCase):
     def test_tc21_tampil_ke_anggota(self):
         self.atur()
         a = rules.get_rules(self.budi, self.gid)
-        self.assertIn("Rp10.000 per putaran", a["fee_text"])
+        self.assertTrue(a["diatur"])
 
     def test_aturan_tidak_terlihat_non_anggota(self):
         self.atur()
         self.assertIsNone(rules.get_rules(self.siti, self.gid))
 
     # ---- TC22 ----
-    def test_tc22_berlaku_putaran_berikutnya(self):
+    def test_tc22_biaya_tidak_diterapkan(self):
         self.atur()
-        self.assertTrue(rules.complete_round(self.rina, self.gid)[0])  # putaran 1 selesai
-        rules.set_admin_fee(self.rina, self.gid, rules.FEE_NOMINAL, "Rp15.000")
-        self.assertEqual(rules.fee_for_round(self.gid, 1)["value"], 10000)
-        self.assertEqual(rules.fee_for_round(self.gid, 2)["value"], 15000)
-        self.assertEqual(rules.fee_for_round(self.gid, 3)["value"], 15000)
+        self.assertTrue(rules.complete_round(self.rina, self.gid)[0])
+        ok, _, _ = rules.set_admin_fee(self.rina, self.gid,
+                                       rules.FEE_NOMINAL, "Rp15.000")
+        self.assertFalse(ok)
+        self.assertIsNone(rules.fee_for_round(self.gid, 1))
 
-    def test_tc22_perubahan_tercatat_di_log(self):
-        self.atur()
-        rules.complete_round(self.rina, self.gid)
-        rules.set_admin_fee(self.rina, self.gid, rules.FEE_NOMINAL, "Rp15.000")
-        log = [l for l in db.load()["logs"] if l["action"] == "ATUR_BIAYA_ADMIN"][-1]
-        self.assertEqual(log["actor_id"], self.rina["id"])
-        self.assertEqual(log["old"], "Rp10.000 per putaran")
-        self.assertEqual(log["new"], "Rp15.000 per putaran")
 
     # ---- pendukung TC61 dan lainnya ----
     def test_ubah_iuran_tercatat_di_log(self):
@@ -154,12 +129,6 @@ class TestRules(unittest.TestCase):
         for buruk in ("abc", "-100000", ""):
             self.assertIsNone(rules.parse_rupiah(buruk))
 
-    def test_fee_amount(self):
-        nominal = {"type": "nominal", "value": 10000}
-        persen = {"type": "persentase", "value": 2.0}
-        self.assertEqual(rules.fee_amount(nominal, 1_000_000), 10000)
-        self.assertEqual(rules.fee_amount(persen, 1_000_000), 20000)
-        self.assertEqual(rules.fee_amount(None, 1_000_000), 0)
 
     def test_tandai_putaran_hanya_ketua(self):
         ok, _ = rules.complete_round(self.budi, self.gid)

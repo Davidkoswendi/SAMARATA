@@ -5,7 +5,7 @@ from samarata.rules import format_rupiah
 from samarata_iuran import payments as pay
 
 TYPES = ["iuran", "denda", "koreksi", "setoran", "penarikan",
-         "penyerahan dana", "biaya administrasi", "undian",
+         "penyerahan dana", "undian",
          "tukar giliran", "lelang"]
 
 
@@ -45,9 +45,6 @@ def entries(data, gid):
         rows.append(_row(h["time"], h["time"][:10], "penyerahan dana", who,
                          f"Putaran {h['round_no']}: dana {format_rupiah(h['collected'])}, "
                          f"bersih {format_rupiah(h['net'])}", h["net"]))
-        rows.append(_row(h["time"], h["time"][:10], "biaya administrasi", who,
-                         f"Biaya administrasi putaran {h['round_no']} ({h['fee_text']}) "
-                         f"dipotong dari dana", h["fee_amount"]))
     for d in data["draws"]:
         if d["group_id"] == gid:
             rows.append(_row(d["time"], d["time"][:10], "undian", em(d["winner_id"]),

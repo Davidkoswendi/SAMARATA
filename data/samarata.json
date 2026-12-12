@@ -124,7 +124,7 @@
           "set_at": "2026-12-12 10:16:09"
         }
       ],
-      "completed_rounds": 1,
+      "completed_rounds": 2,
       "late_fee": {
         "enabled": true,
         "amount": 2222,
@@ -437,6 +437,38 @@
       "read": true,
       "sent_on": null,
       "created_at": "2026-12-12 16:22:32"
+    },
+    {
+      "id": 6,
+      "user_id": 4,
+      "to_phone": "08112275439",
+      "group_id": 4,
+      "kind": "undian_selesai",
+      "key": "undian:2",
+      "channel": "whatsapp (simulasi)",
+      "message": "Undian putaran 2 '1' selesai. Pemenang: rina@gmail.com. Giliran berikutnya: rina@gmail.com menerima dana putaran 2.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-12 17:56:13"
+    },
+    {
+      "id": 7,
+      "user_id": 4,
+      "to_phone": "08112275439",
+      "group_id": 4,
+      "kind": "dana_diserahkan",
+      "key": "serah:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Dana putaran 2 '1' diserahkan kepada rina@gmail.com (bersih Rp3). Giliran berikutnya ditentukan lewat undian putaran 3.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": false,
+      "sent_on": null,
+      "created_at": "2026-12-12 18:06:51"
     }
   ],
   "objections": [],
@@ -1169,16 +1201,69 @@
       "old": null,
       "new": "rina@gmail.com",
       "time": "2026-12-12 17:43:18"
+    },
+    {
+      "id": 82,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 17:54:35"
+    },
+    {
+      "id": 83,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 18:05:49"
+    },
+    {
+      "id": 84,
+      "actor_id": 4,
+      "action": "PENYERAHAN_DANA",
+      "detail": "Putaran 2 kelompok '1' kepada rina@gmail.com: dana Rp3, bersih Rp3",
+      "old": null,
+      "new": "Rp3",
+      "time": "2026-12-12 18:06:23"
+    },
+    {
+      "id": 85,
+      "actor_id": 4,
+      "action": "PUTARAN_SELESAI",
+      "detail": "Putaran 2 kelompok '1' selesai",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 18:06:23"
     }
   ],
   "counters": {
     "users": 6,
-    "logs": 81,
+    "logs": 85,
     "groups": 8,
     "members": 10,
     "invitations": 5,
     "draws": 2,
-    "notifications": 5,
-    "payments": 1
-  }
+    "notifications": 7,
+    "payments": 1,
+    "handovers": 1
+  },
+  "handovers": [
+    {
+      "id": 1,
+      "group_id": 4,
+      "round_no": 2,
+      "recipient_id": 4,
+      "collected": 3,
+      "fee_text": "Tidak diterapkan",
+      "fee_amount": 0,
+      "net": 3,
+      "paid_count": 1,
+      "member_count": 1,
+      "recorded_by": 4,
+      "time": "2026-12-12 18:06:23"
+    }
+  ]
 }

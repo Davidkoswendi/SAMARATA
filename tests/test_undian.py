@@ -158,11 +158,8 @@ class TestUndian(unittest.TestCase):
         self.assertFalse(draws.list_draws(self.budi, self.gid)[0]["valid"])
 
     # ================= TC41 =================
-    def test_tc41_hitung_potongan(self):
-        fee = {"type": "nominal", "value": 10000}
-        self.assertEqual(payout.compute_payout(fee, 1000000), (10000, 990000))
-        persen = {"type": "persentase", "value": 2.0}
-        self.assertEqual(payout.compute_payout(persen, 1000000), (20000, 980000))
+    def test_tc41_tanpa_potongan(self):
+        self.assertEqual(payout.compute_payout(None, 1000000), (0, 1000000))
 
     def test_tc41_catat_nominal(self):
         draws.run_draw(self.rina, self.gid)
@@ -170,23 +167,21 @@ class TestUndian(unittest.TestCase):
         ok, _, p = payout.preview(self.rina, self.gid)
         self.assertTrue(ok)
         self.assertEqual((p["collected"], p["fee_amount"], p["net"]),
-                         (400000, 10000, 390000))
+                         (400000, 0, 400000))
         self.assertEqual((p["paid_count"], p["member_count"]), (4, 4))
         ok, pesan, rec = payout.record_handover(self.rina, self.gid)
         self.assertTrue(ok, pesan)
-        self.assertEqual(rec["net"], 390000)
+        self.assertEqual(rec["net"], 400000)
         self.assertEqual(self.grup()["completed_rounds"], 1)
         riwayat = payout.list_handovers(self.siti, self.gid)
         self.assertEqual(len(riwayat), 1)
-        self.assertEqual(riwayat[0]["fee_amount"], 10000)
+        self.assertEqual(riwayat[0]["fee_amount"], 0)
         self.assertTrue({"PENYERAHAN_DANA", "PUTARAN_SELESAI"} <= set(self.aksi()))
 
-    def test_tc41_persentase(self):
-        rules.set_admin_fee(self.rina, self.gid, rules.FEE_PERSEN, "2%")
-        draws.run_draw(self.rina, self.gid)
-        self.isi_dana(1)
-        rec = payout.record_handover(self.rina, self.gid)[2]
-        self.assertEqual((rec["fee_amount"], rec["net"]), (8000, 392000))
+    def test_tc41_biaya_persentase_dinonaktifkan(self):
+        ok, _, _ = rules.set_admin_fee(self.rina, self.gid,
+                                       rules.FEE_PERSEN, "2%")
+        self.assertFalse(ok)
 
     def test_tc41_validasi(self):
         ok, pesan, _ = payout.record_handover(self.rina, self.gid)
@@ -203,17 +198,19 @@ class TestUndian(unittest.TestCase):
         self.assertIn("AKSES_DITOLAK", self.aksi())
         self.assertEqual(self.grup().get("completed_rounds", 0), 0)
 
-    def test_tc41_biaya_baru_putaran_berikutnya(self):
+    def test_tc41_tidak_ada_biaya_baru(self):
         draws.run_draw(self.rina, self.gid)
         self.isi_dana(1)
         r1 = payout.record_handover(self.rina, self.gid)[2]
-        rules.set_admin_fee(self.rina, self.gid, rules.FEE_NOMINAL, "Rp15.000")
+        ok, _, _ = rules.set_admin_fee(self.rina, self.gid,
+                                       rules.FEE_NOMINAL, "Rp15.000")
+        self.assertFalse(ok)
         draws.run_draw(self.rina, self.gid)
         self.isi_dana(2)
         r2 = payout.record_handover(self.rina, self.gid)[2]
-        self.assertEqual(r1["fee_amount"], 10000)
-        self.assertEqual(r2["fee_amount"], 15000)
-        self.assertEqual(r2["net"], 385000)
+        self.assertEqual(r1["fee_amount"], 0)
+        self.assertEqual(r2["fee_amount"], 0)
+        self.assertEqual(r2["net"], 400000)
 
     def test_tc41_koreksi_dihitung(self):
         draws.run_draw(self.rina, self.gid)

@@ -235,10 +235,9 @@ class TestLaporan(unittest.TestCase):
         ok, _, rows = history.list_history(self.siti, self.gid)
         self.assertTrue(ok)
         jenis = {r["type"] for r in rows}
-        self.assertTrue({"iuran", "penyerahan dana", "biaya administrasi",
+        self.assertTrue({"iuran", "penyerahan dana",
                          "tukar giliran", "lelang"} <= jenis)
-        admin = [r for r in rows if r["type"] == "biaya administrasi"][0]
-        self.assertEqual(admin["amount"], 10000)
+        self.assertNotIn("biaya administrasi", jenis)
 
     def test_tc60_filter(self):
         self.siapkan_riwayat()

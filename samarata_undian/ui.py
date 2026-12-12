@@ -107,7 +107,7 @@ def menu_riwayat_penerima(user, group):
     for r in rows:
         print(f"Putaran {r['round_no']}: {r['email']} - dana "
               f"{format_rupiah(r['collected'])} - biaya admin "
-              f"{format_rupiah(r['fee_amount'])} - bersih {format_rupiah(r['net'])}")
+              f"bersih {format_rupiah(r['net'])}")
 
 
 def menu_penyerahan(user, group):
@@ -121,7 +121,6 @@ def menu_penyerahan(user, group):
     print(f"Penerima            : {p['recipient_email']}")
     print(f"Dana terkumpul      : {format_rupiah(p['collected'])} "
           f"({p['paid_count']} dari {p['member_count']} anggota lunas)")
-    print(f"Biaya administrasi  : {p['fee_text']} = {format_rupiah(p['fee_amount'])}")
     print(f"Jumlah bersih       : {format_rupiah(p['net'])}")
     if p["paid_count"] < p["member_count"]:
         print("PERHATIAN: belum semua anggota lunas.")

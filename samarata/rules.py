@@ -80,20 +80,13 @@ def _cek_ketua(data, user, group_id, aksi):
 
 def _ringkasan(g) -> dict:
     r = g.get("rules") or {}
-    hist = g.get("fee_history", [])
-    fee = hist[-1] if hist else None
     return {
         "diatur": bool(r),
         "iuran": r.get("iuran"),
         "period": r.get("period"),
         "due_day": r.get("due_day"),
         "rounds": r.get("rounds"),
-        "fee": fee,
-        "fee_type": fee["type"] if fee else None,
-        "fee_value": fee["value"] if fee else None,
-        "fee_text": describe_fee(fee),
         "completed_rounds": g.get("completed_rounds", 0),
-        "fee_history": list(hist),
     }
 
 
@@ -141,17 +134,12 @@ def set_rules(user, group_id, contribution, fee_type, fee_value,
         return False, err, None
 
     if any(str(x or "").strip() == ""
-           for x in (contribution, fee_type, fee_value, period, due_day, rounds)):
+           for x in (contribution, period, due_day, rounds)):
         return False, "Semua kolom aturan wajib diisi.", None
 
     iuran = parse_rupiah(contribution)
     if not iuran:
         return False, "Nominal iuran tidak valid. Contoh: Rp100.000.", None
-
-    tipe = str(fee_type).strip().lower()
-    nilai_fee, err = _parse_fee(tipe, fee_value)
-    if err:
-        return False, err, None
 
     canon = {p.lower(): p for p in PERIODS}
     if str(period).strip().lower() not in canon:
@@ -182,44 +170,19 @@ def set_rules(user, group_id, contribution, fee_type, fee_value,
                        old=_teks(k, lama.get(k)), new=_teks(k, baru[k]))
     g["rules"] = baru
 
-    berubah, fee_lama, fee_baru = _apply_fee(g, tipe, nilai_fee, user["id"])
-    if berubah:
-        _log_fee(data, user["id"], g, fee_lama, fee_baru)
+    g.pop("fee_history", None)
     db.save(data)
     return True, "Aturan kelompok tersimpan.", _ringkasan(g)
 
 
 def set_admin_fee(user, group_id, fee_type, fee_value):
-    """TC18 (nominal tetap) dan TC19 (persentase)."""
-    data = db.load()
-    err = _cek_ketua(data, user, group_id, "mengubah biaya administrasi")
-    if err:
-        return False, err, None
-    tipe = str(fee_type or "").strip().lower()
-    nilai, err = _parse_fee(tipe, fee_value)
-    if err:
-        return False, err, None
-    g = _group(data, group_id)
-    berubah, lama, baru = _apply_fee(g, tipe, nilai, user["id"])
-    if not berubah:
-        return True, "Biaya administrasi tidak berubah.", _ringkasan(g)
-    _log_fee(data, user["id"], g, lama, baru)
-    db.save(data)
-    return True, (f"Biaya administrasi tersimpan: {describe_fee(baru)} "
-                  f"(berlaku mulai putaran {baru['from_round']})."), _ringkasan(g)
+    """Fitur biaya administrasi telah dinonaktifkan."""
+    return False, "Fitur biaya administrasi tidak tersedia.", None
 
 
 def fee_for_round(group_id, round_no):
     """Biaya administrasi yang berlaku pada putaran tertentu."""
-    data = db.load()
-    g = _group(data, group_id)
-    if g is None:
-        return None
-    hasil = None
-    for e in g.get("fee_history", []):
-        if e["from_round"] <= round_no:
-            hasil = e
-    return hasil
+    return None
 
 
 def complete_round(user, group_id):

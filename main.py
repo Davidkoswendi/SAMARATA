@@ -46,12 +46,11 @@ def cetak_aturan(a):
         print(f"Jumlah putaran      : {a['rounds']}")
     else:
         print("Aturan iuran belum diatur oleh ketua.")
-    print(f"Biaya administrasi  : {a['fee_text']}")
     print(f"Putaran selesai     : {a['completed_rounds']}")
 
 
 def gabung_dengan_pratinjau(user, kode):
-    """Tampilkan biaya administrasi SEBELUM bergabung (TC20)."""
+    """Tampilkan ringkasan aturan SEBELUM bergabung (TC20)."""
     ok, pesan, info = rules.preview_invitation(user, kode)
     if not ok:
         tampil(False, pesan)
@@ -78,25 +77,6 @@ def _tanya(label, lama=None, teks=None):
     return str(lama) if lama is not None else ""
 
 
-def pilih_biaya(lama_tipe=None, lama_nilai=None):
-    print("Jenis biaya administrasi:")
-    print("  1. Nominal tetap")
-    print("  2. Persentase dari dana yang diterima penerima")
-    nama = {rules.FEE_NOMINAL: "1", rules.FEE_PERSEN: "2"}
-    pil = input("Pilih jenis (nomor)"
-                + (f" [{nama[lama_tipe]}]" if lama_tipe else "") + ": ").strip()
-    tipe = {"1": rules.FEE_NOMINAL, "2": rules.FEE_PERSEN}.get(pil, lama_tipe or "")
-    # nilai lama hanya dipakai bila jenisnya tidak diganti
-    lama = lama_nilai if (lama_tipe == tipe and lama_nilai is not None) else None
-    if tipe == rules.FEE_PERSEN:
-        teks = f"{lama:g}%" if lama is not None else None
-        nilai = _tanya("Persentase (contoh 2)", lama, teks)
-    else:
-        teks = rules.format_rupiah(lama) if lama is not None else None
-        nilai = _tanya("Nominal (contoh Rp10.000)", lama, teks)
-    return tipe, nilai
-
-
 def menu_atur_lengkap(user, group, baru=False):
     """Isi/ubah aturan. baru=True: dipanggil tepat setelah kelompok dibuat."""
     gid = group["id"]
@@ -111,8 +91,6 @@ def menu_atur_lengkap(user, group, baru=False):
         iuran = _tanya("Nominal iuran (contoh Rp100.000)",
                        a.get("iuran") if ada else None,
                        rules.format_rupiah(a["iuran"]) if ada else None)
-        tipe, nilai = pilih_biaya(a.get("fee_type") if ada else None,
-                                  a.get("fee_value") if ada else None)
         print("Periode: " + ", ".join(f"{i}. {p}"
                                       for i, p in enumerate(rules.PERIODS, 1)))
         lama_periode = a.get("period") if ada else None
@@ -129,7 +107,8 @@ def menu_atur_lengkap(user, group, baru=False):
                          a.get("rounds") if ada else None,
                          a.get("rounds") if ada else None)
 
-        ok, pesan, hasil = rules.set_rules(user, gid, iuran, tipe, nilai,
+        ok, pesan, hasil = rules.set_rules(user, gid, iuran,
+                                           rules.FEE_NOMINAL, "Rp0",
                                            periode, tanggal, putaran)
         tampil(ok, pesan)
         if ok:
@@ -151,19 +130,12 @@ def menu_aturan(user, group):
         cetak_aturan(rules.get_rules(user, gid))
         if ketua:
             print("\n1. Atur Aturan Lengkap")
-            print("2. Ubah Biaya Administrasi")
-            print("3. Tandai Putaran Selesai (simulasi)")
+            print("2. Tandai Putaran Selesai (simulasi)")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1" and ketua:
             menu_atur_lengkap(user, group)
         elif pil == "2" and ketua:
-            garis()
-            a = rules.get_rules(user, gid)
-            tipe, nilai = pilih_biaya(a.get("fee_type"), a.get("fee_value"))
-            ok, pesan, _ = rules.set_admin_fee(user, gid, tipe, nilai)
-            tampil(ok, pesan)
-        elif pil == "3" and ketua:
             ok, pesan = rules.complete_round(user, gid)
             tampil(ok, pesan)
         elif pil == "0":

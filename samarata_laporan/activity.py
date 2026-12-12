@@ -12,7 +12,6 @@ LABEL = {
     "BUAT_KELOMPOK": "Membuat kelompok", "GABUNG_KELOMPOK": "Bergabung ke kelompok",
     "BUAT_UNDANGAN": "Membuat undangan", "UNDANG_NOMOR_HP": "Mengundang lewat nomor HP",
     "ATUR_KELOMPOK": "Mengubah aturan kelompok",
-    "ATUR_BIAYA_ADMIN": "Mengubah biaya administrasi",
     "PUTARAN_SELESAI": "Putaran selesai",
     "KONFIRMASI_PEMBAYARAN": "Konfirmasi pembayaran",
     "VERIFIKASI_PEMBAYARAN": "Verifikasi pembayaran",

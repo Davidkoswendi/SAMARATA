@@ -1,9 +1,9 @@
-"""Pencatatan dan verifikasi iuran (SKPL 3.1.2 a-d, TC23-TC32)."""
+"""Pencatatan dan verifikasi iuran."""
 import calendar
 import os
 import re
 import shutil
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from samarata import db
@@ -18,10 +18,10 @@ ST_BELUM = "belum bayar"
 ST_TERLAMBAT = "terlambat"
 
 # Asumsi: anggota mengonfirmasi lewat transfer/E-Money. Tunai dicatat
-# bendahara atas nama anggota (Push 5, TC33).
+# bendahara atas nama anggota (Push 5, ).
 METHODS = ["Transfer bank", "E-Money"]
 
-MAX_PROOF_BYTES = 5 * 1024 * 1024  # contoh batas 5 MB (SKPL 3.2.1c)
+MAX_PROOF_BYTES = 5 * 1024 * 1024  # contoh batas 5 MB
 _JPEG = b"\xff\xd8\xff"
 _PNG = b"\x89PNG\r\n\x1a\n"
 PROOF_EXT = {".jpg": _JPEG, ".jpeg": _JPEG, ".png": _PNG}
@@ -51,12 +51,13 @@ def parse_date(text):
 
 
 def format_date(iso) -> str:
+    """Memformat data untuk date."""
     d = date.fromisoformat(iso)
     return f"{d.day} {MONTH_NAMES[d.month - 1]} {d.year}"
 
 
 def today() -> date:
-    """Hari ini. Bisa disimulasikan lewat env SAMARATA_TODAY (untuk TC32)."""
+    """Hari ini. Bisa disimulasikan lewat env SAMARATA_TODAY (untuk )."""
     d = parse_date(os.environ.get("SAMARATA_TODAY", ""))
     return d or date.today()
 
@@ -64,7 +65,7 @@ def today() -> date:
 # ---------- hak akses ----------
 def is_treasurer(data, user_id, group_id) -> bool:
     """Bendahara = anggota berperan bendahara. Selama belum ada bendahara
-    yang ditunjuk, ketua merangkap bendahara (SKPL 1.4.3)."""
+    yang ditunjuk, ketua merangkap bendahara."""
     m = _member(data, group_id, user_id)
     if m is None:
         return False
@@ -77,11 +78,12 @@ def is_treasurer(data, user_id, group_id) -> bool:
 
 
 def can_verify(user, group_id) -> bool:
+    """Memeriksa hak atau kemampuan untuk verify."""
     return is_treasurer(db.load(), user["id"], group_id)
 
 
 def _deny(data, user, group_id, peran, aksi):
-    """Upaya di luar peran ditolak dan dicatat (SKPL 3.2.5c)."""
+    """Upaya di luar peran ditolak dan dicatat."""
     db.add_log(data, user["id"], "AKSES_DITOLAK",
                f"Mencoba {aksi} di kelompok #{group_id}")
     db.save(data)
@@ -90,7 +92,7 @@ def _deny(data, user, group_id, peran, aksi):
 
 # ---------- bukti pembayaran ----------
 def _cek_bukti(path_text):
-    """TC26-TC27. Mengembalikan (ok, pesan, Path)."""
+    """. Mengembalikan (ok, pesan, Path)."""
     p = Path(str(path_text).strip().strip('"').strip("'"))
     ext = p.suffix.lower()
     if ext not in PROOF_EXT:
@@ -109,20 +111,26 @@ def _cek_bukti(path_text):
 
 # ---------- konfirmasi pembayaran ----------
 def current_round(group) -> int:
+    """Menjalankan fungsi current round."""
     return group.get("completed_rounds", 0) + 1
 
-def late_fine(group, paid) -> int:
-    """Denda keterlambatan bila diaktifkan ketua dan tanggal bayar lewat
-    jatuh tempo (TC37). 0 bila tidak ada denda."""
+def late_fine(group, paid, user_id=None) -> int:
+    """Denda manual per anggota atau denda otomatis setelah masa tenggang."""
     lf = group.get("late_fee") or {}
+    manual = lf.get("manual_fines", {})
+    if user_id is not None:
+        manual_amount = manual.get(str(user_id))
+        if manual_amount:
+            return int(manual_amount)
     if not lf.get("enabled"):
         return 0
     due = due_date(group, paid)
-    return lf["amount"] if due and paid > due else 0
+    grace = lf.get("grace_days", 0)
+    return lf["amount"] if due and paid > due + timedelta(days=grace) else 0
 
 
 def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
-    """TC23-TC27. Mengembalikan (ok, pesan, pembayaran)."""
+    """. Mengembalikan (ok, pesan, pembayaran)."""
     data = db.load()
     g = _group(data, group_id)
     if g is None:
@@ -133,7 +141,7 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
         return False, ("Kelompok tabungan memakai pencatatan setoran, "
                        "bukan konfirmasi iuran."), None
 
-    # TC24: kolom wajib
+    # : kolom wajib
     kosong = [n for n, v in (("nominal", amount), ("tanggal", paid_date),
                              ("metode", method)) if not str(v or "").strip()]
     if kosong:
@@ -146,7 +154,7 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
     if rnd > atur["rounds"]:
         return False, "Semua putaran sudah selesai.", None
 
-    # TC25: nominal harus angka positif
+    # : nominal harus angka positif
     nominal = parse_rupiah(amount)
     if not nominal:
         return False, "Nominal tidak valid. Isi dengan angka, contoh: Rp100.000.", None
@@ -186,7 +194,7 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
         "round_no": rnd, "amount": nominal, "expected": atur["iuran"],
         "paid_date": tgl.isoformat(), "method": metode, "proof": bukti,
         "status": ST_MENUNGGU, "recorded_by": None, "kind": "iuran",
-        "fine": late_fine(g, tgl),
+        "fine": late_fine(g, tgl, user["id"]),
         "decided_by": None, "decided_at": None, "reject_reason": None,
         "created_at": db.now(),
     }
@@ -205,6 +213,7 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
 
 # ---------- verifikasi bendahara ----------
 def _detail(data, p):
+    """Fungsi internal untuk mendukung detail."""
     u = next((x for x in data["users"] if x["id"] == p["user_id"]), None)
     d = dict(p)
     d["email"] = u["email"] if u else "?"
@@ -225,6 +234,7 @@ def pending_payments(user, group_id):
 
 
 def _decide(user, group_id, payment_id, status_baru, alasan, aksi, log_aksi):
+    """Fungsi internal untuk mendukung decide."""
     data = db.load()
     if _group(data, group_id) is None:
         return False, "Kelompok tidak ditemukan.", None
@@ -251,18 +261,18 @@ def _decide(user, group_id, payment_id, status_baru, alasan, aksi, log_aksi):
 
 
 def verify_payment(user, group_id, payment_id):
-    """TC28."""
+    """."""
     return _decide(user, group_id, payment_id, ST_LUNAS, None,
                    "memverifikasi pembayaran", "VERIFIKASI_PEMBAYARAN")
 
 
 def reject_payment(user, group_id, payment_id, reason):
-    """TC29."""
+    """."""
     return _decide(user, group_id, payment_id, ST_DITOLAK, reason,
                    "menolak pembayaran", "TOLAK_PEMBAYARAN")
 
 
-# ---------- status (TC31-TC32) ----------
+# ---------- status () ----------
 def due_date(group, ref=None):
     """Asumsi: jatuh tempo = tanggal jatuh tempo pada bulan berjalan."""
     atur = group.get("rules")
@@ -316,6 +326,7 @@ def my_payments(user, group_id):
 
 # ---------- penunjukan bendahara (oleh ketua) ----------
 def member_list(user, group_id):
+    """Menjalankan fungsi member list."""
     data = db.load()
     if _member(data, group_id, user["id"]) is None:
         return None

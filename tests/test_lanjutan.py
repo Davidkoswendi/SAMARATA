@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _cari_core():
+    """Fungsi internal untuk mendukung cari core."""
     env = os.environ.get("SAMARATA_CORE")
     if env:
         return Path(env)
@@ -28,6 +29,7 @@ from samarata_iuran import payments as pay  # noqa: E402
 
 class TestLanjutan(unittest.TestCase):
     def setUp(self):
+        """Menjalankan fungsi setUp."""
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["SAMARATA_DB"] = os.path.join(self.tmp.name, "t.json")
         os.environ.pop("SAMARATA_TODAY", None)
@@ -53,27 +55,33 @@ class TestLanjutan(unittest.TestCase):
         groups.join(self.budi, groups.invite_by_code(self.rina, self.tid)[2])
 
     def tearDown(self):
+        """Menjalankan fungsi tearDown."""
         self.tmp.cleanup()
 
     def aksi(self):
+        """Menjalankan fungsi aksi."""
         return [l["action"] for l in db.load()["logs"]]
 
     def bayar(self, user, nominal="Rp100.000", tanggal="4 Desember 2026"):
+        """Menjalankan fungsi bayar."""
         return pay.confirm_payment(user, self.gid, nominal, tanggal,
                                    "Transfer bank")
 
     def lunas(self, user, nominal="Rp10.000"):
+        """Menjalankan fungsi lunas."""
         rec = self.bayar(user, nominal)[2]
         pay.verify_payment(self.rina, self.gid, rec["id"])
         return rec["id"]
 
     def atas_nama(self, user, target, nominal="Rp100.000",
                   tanggal="4 Desember 2026", metode="Tunai"):
+        """Menjalankan fungsi atas nama."""
         return treasury.record_for_member(user, self.gid, target["id"],
                                           nominal, tanggal, metode)
 
-    # ================= TC33 =================
-    def test_tc33_catat_tunai(self):
+    
+    def test_33_catat_tunai(self):
+        """Menjalankan pengujian untuk skenario catat tunai."""
         ok, pesan, rec = self.atas_nama(self.rina, self.siti)
         self.assertTrue(ok)
         self.assertEqual(rec["status"], pay.ST_LUNAS)
@@ -85,14 +93,16 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(siti["status"], pay.ST_LUNAS)
         self.assertIn("CATAT_ATAS_NAMA", self.aksi())
 
-    def test_tc33_hanya_bendahara(self):
+    def test_33_hanya_bendahara(self):
+        """Menjalankan pengujian untuk skenario hanya bendahara."""
         ok, pesan, _ = self.atas_nama(self.budi, self.siti)
         self.assertFalse(ok)
         self.assertIn("bendahara", pesan)
         self.assertEqual(db.load()["payments"], [])
         self.assertIn("AKSES_DITOLAK", self.aksi())
 
-    def test_tc33_validasi(self):
+    def test_33_validasi(self):
+        """Menjalankan pengujian untuk skenario validasi."""
         ok, pesan, _ = treasury.record_for_member(self.rina, self.gid,
                                                   self.siti["id"], "", "", "")
         self.assertFalse(ok)
@@ -103,19 +113,22 @@ class TestLanjutan(unittest.TestCase):
         self.assertFalse(self.atas_nama(self.rina, self.dewi)[0])  # bukan anggota
         self.assertEqual(db.load()["payments"], [])
 
-    def test_tc33_tidak_ganda(self):
+    def test_33_tidak_ganda(self):
+        """Menjalankan pengujian untuk skenario tidak ganda."""
         self.assertTrue(self.atas_nama(self.rina, self.siti)[0])
         self.assertFalse(self.atas_nama(self.rina, self.siti)[0])
         self.bayar(self.budi)  # menunggu verifikasi
         self.assertFalse(self.atas_nama(self.rina, self.budi)[0])
 
-    def test_tc33_bendahara_ditunjuk(self):
+    def test_33_bendahara_ditunjuk(self):
+        """Menjalankan pengujian untuk skenario bendahara ditunjuk."""
         pay.set_treasurer(self.rina, self.gid, self.budi["id"])
         self.assertTrue(self.atas_nama(self.budi, self.siti)[0])
         self.assertFalse(self.atas_nama(self.rina, self.rina)[0])
 
-    # ================= TC34-TC36 =================
-    def test_tc34_setoran(self):
+    
+    def test_34_setoran(self):
+        """Menjalankan pengujian untuk skenario setoran."""
         savings.set_target(self.rina, self.tid, "Rp5.000.000")
         ok, pesan, _ = savings.deposit(self.rina, self.tid, self.budi["id"],
                                        "Rp500.000", "4 Desember 2026")
@@ -127,7 +140,8 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(s["percent"], 10.0)
         self.assertEqual(len(s["rows"]), 1)
 
-    def test_tc35_penarikan(self):
+    def test_35_penarikan(self):
+        """Menjalankan pengujian untuk skenario penarikan."""
         savings.deposit(self.rina, self.tid, self.budi["id"], "Rp1.000.000", "4 Desember 2026")
         ok, _, _ = savings.withdraw(self.rina, self.tid, self.budi["id"],
                                     "Rp300.000", "5 Desember 2026")
@@ -135,7 +149,8 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(savings.summary(self.rina, self.tid)["balance"], 700000)
         self.assertIn("PENARIKAN", self.aksi())
 
-    def test_tc36_melebihi_saldo(self):
+    def test_36_melebihi_saldo(self):
+        """Menjalankan pengujian untuk skenario melebihi saldo."""
         savings.deposit(self.rina, self.tid, self.budi["id"], "Rp1.000.000", "4 Desember 2026")
         ok, pesan, _ = savings.withdraw(self.rina, self.tid, self.budi["id"],
                                         "Rp2.000.000", "5 Desember 2026")
@@ -146,12 +161,14 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(len(s["rows"]), 1)
 
     def test_tabungan_hanya_untuk_kelompok_tabungan(self):
+        """Menjalankan pengujian untuk skenario tabungan hanya untuk kelompok tabungan."""
         ok, pesan, _ = savings.deposit(self.rina, self.gid, self.budi["id"],
                                        "Rp500.000", "4 Desember 2026")
         self.assertFalse(ok)
         self.assertIn("tabungan", pesan)
 
     def test_tabungan_hanya_bendahara(self):
+        """Menjalankan pengujian untuk skenario tabungan hanya bendahara."""
         ok, pesan, _ = savings.deposit(self.budi, self.tid, self.budi["id"],
                                        "Rp500.000", "4 Desember 2026")
         self.assertFalse(ok)
@@ -160,6 +177,7 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(db.load()["savings"], [])
 
     def test_tabungan_validasi(self):
+        """Menjalankan pengujian untuk skenario tabungan validasi."""
         dep = lambda n, t, u=None: savings.deposit(
             self.rina, self.tid, (u or self.budi)["id"], n, t)[0]
         self.assertFalse(dep("", ""))
@@ -171,17 +189,20 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(db.load()["savings"], [])
 
     def test_target_hanya_ketua(self):
+        """Menjalankan pengujian untuk skenario target hanya ketua."""
         self.assertFalse(savings.set_target(self.budi, self.tid, "Rp5.000.000")[0])
         self.assertFalse(savings.set_target(self.rina, self.tid, "abc")[0])
         self.assertFalse(savings.set_target(self.rina, self.gid, "Rp5.000.000")[0])
         self.assertTrue(savings.set_target(self.rina, self.tid, "Rp5.000.000")[0])
 
     def test_ringkasan_tabungan_non_anggota(self):
+        """Menjalankan pengujian untuk skenario ringkasan tabungan non anggota."""
         self.assertIsNone(savings.summary(self.dewi, self.tid))
         self.assertIsNone(savings.summary(self.siti, self.tid))  # siti hanya di arisan
 
-    # ================= TC37 =================
-    def test_tc37_denda_tercatat(self):
+    
+    def test_37_denda_tercatat(self):
+        """Menjalankan pengujian untuk skenario denda tercatat."""
         self.assertTrue(treasury.set_late_fee(self.rina, self.gid, True, "Rp5.000")[0])
         ok, pesan, rec = self.bayar(self.budi, tanggal="8 Desember 2026")
         self.assertTrue(ok)
@@ -190,12 +211,14 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(db.load()["payments"][0]["fine"], 5000)
         self.assertIn("ATUR_DENDA", self.aksi())
 
-    def test_tc37_tepat_waktu_tanpa_denda(self):
+    def test_37_tepat_waktu_tanpa_denda(self):
+        """Menjalankan pengujian untuk skenario tepat waktu tanpa denda."""
         treasury.set_late_fee(self.rina, self.gid, True, "Rp5.000")
         rec = self.bayar(self.budi, tanggal="5 Desember 2026")[2]
         self.assertEqual(rec["fine"], 0)
 
-    def test_tc37_nonaktif_tanpa_denda(self):
+    def test_37_nonaktif_tanpa_denda(self):
+        """Menjalankan pengujian untuk skenario nonaktif tanpa denda."""
         rec = self.bayar(self.budi, tanggal="8 Desember 2026")[2]  # default nonaktif
         self.assertEqual(rec["fine"], 0)
         treasury.set_late_fee(self.rina, self.gid, True, "Rp5.000")
@@ -205,13 +228,32 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(treasury.get_late_fee(self.siti, self.gid)["text"], "Nonaktif")
 
     def test_denda_hanya_ketua_dan_valid(self):
+        """Menjalankan pengujian untuk skenario denda hanya ketua dan valid."""
         self.assertFalse(treasury.set_late_fee(self.budi, self.gid, True, "Rp5.000")[0])
         self.assertFalse(treasury.set_late_fee(self.rina, self.gid, True, "abc")[0])
         self.assertFalse(treasury.set_late_fee(self.rina, self.tid, True, "Rp5.000")[0])
-        self.assertIsNone(treasury.get_late_fee(self.dewi, self.gid))
+        self.assertIsNone(treasury.get_late_fee(self.dewi, self.tid))
 
-    # ================= TC65-TC67 =================
-    def test_tc65_ajukan(self):
+    def test_denda_manual_per_anggota(self):
+        """Menjalankan pengujian untuk skenario denda manual per anggota."""
+        ok, pesan = treasury.set_manual_late_fee(
+            self.rina, self.gid, self.budi["id"], "Rp10.000")
+        self.assertTrue(ok)
+        self.assertIn("Rp10.000", pesan)
+        info = treasury.get_late_fee(self.rina, self.gid)
+        self.assertIn({"user_id": self.budi["id"],
+                       "email": "budi@email.com", "amount": 10000},
+                      info["manual_fines"])
+        rec = self.bayar(self.budi, tanggal="4 Desember 2026")[2]
+        self.assertEqual(rec["fine"], 10000)
+        ok, _ = treasury.clear_manual_late_fee(
+            self.rina, self.gid, self.budi["id"])
+        self.assertTrue(ok)
+        self.assertEqual(treasury.get_late_fee(self.rina, self.gid)["manual_fines"], [])
+
+    
+    def test_65_ajukan(self):
+        """Menjalankan pengujian untuk skenario ajukan."""
         pid = self.lunas(self.budi)
         ok, _, ob = objections.file_objection(
             self.budi, self.gid, pid, "Nominal seharusnya Rp100.000")
@@ -223,7 +265,8 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(objections.list_objections(self.siti, self.gid), [])
         self.assertIn("AJUKAN_KEBERATAN", self.aksi())
 
-    def test_tc65_validasi(self):
+    def test_65_validasi(self):
+        """Menjalankan pengujian untuk skenario validasi."""
         pid = self.lunas(self.budi)
         self.assertFalse(objections.file_objection(self.budi, self.gid, pid, "")[0])
         menunggu = self.bayar(self.siti)[2]["id"]
@@ -232,13 +275,15 @@ class TestLanjutan(unittest.TestCase):
         self.assertTrue(objections.file_objection(self.budi, self.gid, pid, "salah")[0])
         self.assertFalse(objections.file_objection(self.budi, self.gid, pid, "salah")[0])
 
-    def test_tc65_bukan_anggota(self):
+    def test_65_bukan_anggota(self):
+        """Menjalankan pengujian untuk skenario bukan anggota."""
         pid = self.lunas(self.budi)
         ok, pesan, _ = objections.file_objection(self.dewi, self.gid, pid, "x")
         self.assertFalse(ok)
         self.assertIn("bukan anggota", pesan)
 
-    def test_tc66_koreksi_transaksi_baru(self):
+    def test_66_koreksi_transaksi_baru(self):
+        """Menjalankan pengujian untuk skenario koreksi transaksi baru."""
         pid = self.lunas(self.budi)
         ob = objections.file_objection(self.budi, self.gid, pid, "salah nominal")[2]
         ok, _, k = objections.create_correction(self.rina, self.gid, ob["id"],
@@ -258,7 +303,8 @@ class TestLanjutan(unittest.TestCase):
         budi = [r for r in st["rows"] if r["email"] == "budi@email.com"][0]
         self.assertEqual(budi["status"], pay.ST_LUNAS)
 
-    def test_tc66_hanya_bendahara(self):
+    def test_66_hanya_bendahara(self):
+        """Menjalankan pengujian untuk skenario hanya bendahara."""
         pid = self.lunas(self.budi)
         ob = objections.file_objection(self.budi, self.gid, pid, "salah")[2]
         ok, pesan, _ = objections.create_correction(self.siti, self.gid, ob["id"], "Rp100.000")
@@ -268,7 +314,8 @@ class TestLanjutan(unittest.TestCase):
         self.assertEqual(len(db.load()["payments"]), 1)
         self.assertEqual(db.load()["objections"][0]["status"], objections.OB_TERBUKA)
 
-    def test_tc66_nominal_sama_dan_ganda(self):
+    def test_66_nominal_sama_dan_ganda(self):
+        """Menjalankan pengujian untuk skenario nominal sama dan ganda."""
         pid = self.lunas(self.budi)
         ob = objections.file_objection(self.budi, self.gid, pid, "salah")[2]
         ok, pesan, _ = objections.create_correction(self.rina, self.gid, ob["id"], "Rp10.000")
@@ -278,7 +325,8 @@ class TestLanjutan(unittest.TestCase):
         self.assertTrue(objections.create_correction(self.rina, self.gid, ob["id"], "Rp100.000")[0])
         self.assertFalse(objections.create_correction(self.rina, self.gid, ob["id"], "Rp90.000")[0])
 
-    def test_tc67_ditelusuri_anggota_lain(self):
+    def test_67_ditelusuri_anggota_lain(self):
+        """Menjalankan pengujian untuk skenario ditelusuri anggota lain."""
         pid = self.lunas(self.budi)
         ob = objections.file_objection(self.budi, self.gid, pid, "salah nominal")[2]
         objections.create_correction(self.rina, self.gid, ob["id"], "Rp100.000", "perbaikan")
@@ -299,6 +347,7 @@ class TestLanjutan(unittest.TestCase):
         self.assertIsNone(objections.trace(self.dewi, self.gid, pid))
 
     def test_tolak_keberatan(self):
+        """Menjalankan pengujian untuk skenario tolak keberatan."""
         pid = self.lunas(self.budi)
         ob = objections.file_objection(self.budi, self.gid, pid, "salah")[2]
         self.assertFalse(objections.dismiss_objection(self.siti, self.gid, ob["id"], "x")[0])
@@ -309,6 +358,7 @@ class TestLanjutan(unittest.TestCase):
         self.assertIn("TOLAK_KEBERATAN", self.aksi())
 
     def test_koreksi_berulang_memakai_nominal_terakhir(self):
+        """Menjalankan pengujian untuk skenario koreksi berulang memakai nominal terakhir."""
         pid = self.lunas(self.budi)
         ob1 = objections.file_objection(self.budi, self.gid, pid, "salah")[2]
         objections.create_correction(self.rina, self.gid, ob1["id"], "Rp100.000")

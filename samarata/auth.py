@@ -1,4 +1,4 @@
-"""Pendaftaran dan login (SKPL 3.1.1 a-b, TC01-TC07)."""
+"""Pendaftaran dan login."""
 import hashlib
 import hmac
 import os
@@ -14,6 +14,7 @@ MIN_PASSWORD = 8
 
 
 def normalize_phone(phone: str) -> str:
+    """Menormalkan nilai untuk keperluan phone."""
     p = re.sub(r"[\s\-]", "", phone or "")
     if p.startswith("+62"):
         p = "0" + p[3:]
@@ -23,12 +24,14 @@ def normalize_phone(phone: str) -> str:
 
 
 def hash_password(password: str) -> str:
+    """Menjalankan fungsi hash password."""
     salt = os.urandom(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 200_000)
     return salt.hex() + "$" + digest.hex()
 
 
 def verify_password(password: str, stored: str) -> bool:
+    """Menjalankan fungsi verify password."""
     salt_hex, digest_hex = stored.split("$")
     digest = hashlib.pbkdf2_hmac(
         "sha256", password.encode(), bytes.fromhex(salt_hex), 200_000
@@ -42,7 +45,7 @@ def register(phone: str, email: str, password: str):
     email = (email or "").strip().lower()
     password = password or ""
 
-    # TC04: kolom wajib kosong
+    # : kolom wajib kosong
     kosong = []
     if not phone:
         kosong.append("nomor HP")
@@ -56,14 +59,14 @@ def register(phone: str, email: str, password: str):
     phone = normalize_phone(phone)
     if not PHONE_RE.match(phone):
         return False, "Format nomor HP tidak valid. Contoh: 081234567890."
-    # TC02: format email
+    # : format email
     if not EMAIL_RE.match(email):
         return False, "Format email tidak valid. Contoh: nama@email.com."
     if len(password) < MIN_PASSWORD:
         return False, f"Kata sandi minimal {MIN_PASSWORD} karakter."
 
     data = db.load()
-    # TC03: nomor HP / email sudah terdaftar
+    # : nomor HP / email sudah terdaftar
     for u in data["users"]:
         if u["phone"] == phone or u["email"] == email:
             return False, "Nomor HP atau email sudah digunakan."
@@ -95,10 +98,10 @@ def login(identifier: str, password: str):
          if u["email"] == key_email or u["phone"] == key_phone),
         None,
     )
-    # TC07: akun belum terdaftar
+    # : akun belum terdaftar
     if user is None:
         return False, "Akun tidak ditemukan.", None
-    # TC06: kata sandi salah
+    # : kata sandi salah
     if not verify_password(password, user["password_hash"]):
         return False, "Akun atau kata sandi salah.", None
 

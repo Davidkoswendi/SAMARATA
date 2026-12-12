@@ -1,24 +1,14 @@
-"""Penyerahan dana kepada penerima beserta biaya administrasi
-(SKPL 3.1.3 c, TC41)."""
+"""Penyerahan dana kepada penerima."""
 from samarata import db
 from samarata.groups import _group, _member
-from samarata.rules import describe_fee, fee_amount, format_rupiah
+from samarata.rules import format_rupiah
 
 from . import common as c
 
 
 def compute_payout(fee, collected):
-    """Mengembalikan (potongan_biaya_admin, jumlah_bersih)."""
-    potongan = fee_amount(fee, collected)
-    return potongan, collected - potongan
-
-
-def _fee_for(g, rnd):
-    hasil = None
-    for e in g.get("fee_history", []):
-        if e["from_round"] <= rnd:
-            hasil = e
-    return hasil
+    """Kompatibilitas lama; tanpa biaya administrasi, dana penuh diterima."""
+    return 0, collected
 
 
 def _collected(data, gid, rnd):
@@ -56,14 +46,13 @@ def _siapkan(data, user, gid):
     if blok:
         return blok, None, None
     collected, lunas = _collected(data, gid, rnd)
-    fee = _fee_for(g, rnd)
-    potongan, bersih = compute_payout(fee, collected)
+    potongan, bersih = 0, collected
     return None, {
         "round": rnd, "recipient_id": uid,
         "recipient_email": c.email_of(data, uid),
         "collected": collected, "paid_count": lunas,
         "member_count": len(c.member_ids(data, gid)),
-        "fee_text": describe_fee(fee), "fee_amount": potongan, "net": bersih,
+        "fee_text": "Tidak diterapkan", "fee_amount": potongan, "net": bersih,
     }, g
 
 
@@ -75,8 +64,7 @@ def preview(user, gid):
 
 
 def record_handover(user, gid):
-    """TC41. Mencatat penyerahan dana, memotong biaya administrasi, lalu
-    menandai putaran selesai. Mengembalikan (ok, pesan, rekaman)."""
+    """. Mencatat penyerahan dana penuh, lalu menandai putaran selesai."""
     data = db.load()
     err, info, g = _siapkan(data, user, gid)
     if err:
@@ -84,9 +72,6 @@ def record_handover(user, gid):
     if info["collected"] <= 0:
         return False, ("Belum ada dana terkumpul. Belum ada iuran berstatus "
                        "lunas pada putaran ini."), None
-    if info["fee_amount"] >= info["collected"]:
-        return False, "Biaya administrasi tidak boleh melebihi dana terkumpul.", None
-
     rec = {
         "id": db.next_id(data, "handovers"), "group_id": gid,
         "round_no": info["round"], "recipient_id": info["recipient_id"],
@@ -96,20 +81,18 @@ def record_handover(user, gid):
         "recorded_by": user["id"], "time": db.now(),
     }
     data.setdefault("handovers", []).append(rec)
-    g["completed_rounds"] = info["round"]  # putaran selesai (juga untuk TC22)
+    g["completed_rounds"] = info["round"]  # putaran selesai (juga untuk )
     db.add_log(data, user["id"], "PENYERAHAN_DANA",
                f"Putaran {info['round']} kelompok '{g['name']}' kepada "
                f"{info['recipient_email']}: dana {format_rupiah(rec['collected'])}, "
-               f"biaya administrasi {format_rupiah(rec['fee_amount'])}, "
                f"bersih {format_rupiah(rec['net'])}",
                new=format_rupiah(rec["net"]))
     db.add_log(data, user["id"], "PUTARAN_SELESAI",
                f"Putaran {info['round']} kelompok '{g['name']}' selesai")
     db.save(data)
     return True, (f"Penyerahan dana kepada {info['recipient_email']} tercatat. "
-                  f"Dana {format_rupiah(rec['collected'])} - biaya administrasi "
-                  f"{format_rupiah(rec['fee_amount'])} = bersih "
-                  f"{format_rupiah(rec['net'])}. Putaran {info['round']} selesai."), rec
+                  f"Dana bersih {format_rupiah(rec['net'])}. "
+                  f"Putaran {info['round']} selesai."), rec
 
 
 def list_handovers(user, gid):

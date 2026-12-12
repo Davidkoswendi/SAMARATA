@@ -1,8 +1,6 @@
-"""Undian acak, mode giliran, hasil permanen (SKPL 3.1.3 a, b, d, e;
-TC38-TC40, TC43, TC44)."""
+"""Undian acak, mode giliran, hasil permanen."""
 import hashlib
 import json
-import random
 import secrets
 
 from samarata import db
@@ -19,6 +17,7 @@ def _digest(rec):
 
 
 def members(user, gid):
+    """Menjalankan fungsi members."""
     data = db.load()
     if _member(data, gid, user["id"]) is None:
         return None
@@ -26,6 +25,7 @@ def members(user, gid):
 
 
 def _winners(data, gid):
+    """Fungsi internal untuk mendukung winners."""
     return {d["winner_id"] for d in data["draws"] if d["group_id"] == gid}
 
 
@@ -40,11 +40,12 @@ def eligible(user, gid):
 
 # ---------- mode giliran ----------
 def describe_mode(g):
+    """Menjalankan fungsi describe mode."""
     return "Urutan Tetap" if c.mode_of(g) == c.MODE_TETAP else "Undian Acak"
 
 
 def set_mode(user, gid, mode, ordered_ids=None):
-    """TC43. Ketua memilih mode undian acak atau urutan tetap.
+    """. Ketua memilih mode undian acak atau urutan tetap.
     Mengembalikan (ok, pesan)."""
     data = db.load()
     err = c.check_ketua(data, user, gid, "mengatur mode giliran")
@@ -81,8 +82,8 @@ def set_mode(user, gid, mode, ordered_ids=None):
 
 
 # ---------- undian ----------
-def run_draw(user, gid, animated=False):
-    """TC38, TC39, TC44. Mengembalikan (ok, pesan, rekaman)."""
+def run_draw(user, gid):
+    """ dan . Mengembalikan (ok, pesan, rekaman)."""
     data = db.load()
     err = c.check_ketua(data, user, gid, "menjalankan undian")
     if err:
@@ -110,7 +111,7 @@ def run_draw(user, gid, animated=False):
     rec = {
         "id": db.next_id(data, "draws"), "group_id": gid, "round_no": rnd,
         "winner_id": secrets.choice(peserta), "participants": peserta,
-        "display": "animasi" if animated else "biasa",
+        "display": "biasa",
         "by": user["id"], "time": db.now(),
     }
     rec["digest"] = _digest(rec)
@@ -143,6 +144,7 @@ def list_draws(user, gid):
 
 
 def _tolak_ubah(user, gid, draw_id, aksi):
+    """Fungsi internal untuk mendukung tolak ubah."""
     data = db.load()
     if _member(data, gid, user["id"]) is None:
         return False, "Anda bukan anggota kelompok ini."
@@ -157,27 +159,18 @@ def _tolak_ubah(user, gid, draw_id, aksi):
 
 
 def change_draw(user, gid, draw_id, *_):
-    """TC40. Selalu ditolak (SKPL 3.2.5f)."""
+    """. Selalu ditolak."""
     return _tolak_ubah(user, gid, draw_id, "mengubah")
 
 
 def delete_draw(user, gid, draw_id):
-    """TC40. Selalu ditolak."""
+    """. Selalu ditolak."""
     return _tolak_ubah(user, gid, draw_id, "menghapus")
-
-
-def animation_frames(names, winner, steps=20, rng=None):
-    """TC44. Urutan nama untuk animasi; bingkai terakhir selalu pemenang."""
-    if not names:
-        return [winner]
-    rng = rng or random.Random()
-    frames = [rng.choice(names) for _ in range(max(steps, 0))]
-    frames.append(winner)
-    return frames
 
 
 # ---------- ikhtisar giliran ----------
 def overview(user, gid):
+    """Menjalankan fungsi overview."""
     data = db.load()
     g = _group(data, gid)
     if g is None or _member(data, gid, user["id"]) is None:

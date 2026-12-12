@@ -1,20 +1,13 @@
-"""Pengingat dan notifikasi (SKPL 3.1.4, TC50-TC55).
+"""Pengingat dan notifikasi.
 WhatsApp disimulasikan. Bila gagal, dicoba ulang 3 kali lalu tampil di
-dalam aplikasi sebagai cadangan (SKPL 3.1.4c, 3.2.7b)."""
+dalam aplikasi sebagai cadangan."""
 import os
-from datetime import date
 
 from samarata import db
-from samarata.groups import ROLE_KETUA, _group, _member
 from samarata.rules import format_rupiah
 from samarata_iuran import payments as pay
 
 MAX_RETRY = 3
-DEFAULT_INTERVAL = 3          # hari, pengingat tunggakan
-PRE_DAYS = (3, 1, 0)          # H-3, H-1, hari H
-
-K_PRA = "pengingat"
-K_TUNGGAKAN = "tunggakan"
 K_MASUK = "pembayaran_masuk"
 K_VERIF = "pembayaran_diverifikasi"
 K_TOLAK = "pembayaran_ditolak"
@@ -28,6 +21,7 @@ def whatsapp_send(phone, message):
 
 
 def _kirim(phone, message):
+    """Fungsi internal untuk mendukung kirim."""
     for i in range(1, MAX_RETRY + 1):
         try:
             if whatsapp_send(phone, message):
@@ -38,11 +32,13 @@ def _kirim(phone, message):
 
 
 def _email(data, uid):
+    """Fungsi internal untuk mendukung email."""
     u = next((x for x in data["users"] if x["id"] == uid), None)
     return u["email"] if u else "?"
 
 
 def _members(data, gid):
+    """Fungsi internal untuk mendukung members."""
     return [m["user_id"] for m in data["members"] if m["group_id"] == gid]
 
 
@@ -68,96 +64,9 @@ def deliver(data, uid, gid, kind, message, key, sent_on=None):
     return n
 
 
-# ---------- pengingat pembayaran (TC50-TC52) ----------
-def get_interval(user, gid):
-    data = db.load()
-    g = _group(data, gid)
-    if g is None or _member(data, gid, user["id"]) is None:
-        return None
-    return g.get("reminder_interval", DEFAULT_INTERVAL)
-
-
-def set_overdue_interval(user, gid, days):
-    """TC51. Ketua mengatur interval pengingat tunggakan (hari)."""
-    data = db.load()
-    g = _group(data, gid)
-    if g is None:
-        return False, "Kelompok tidak ditemukan."
-    m = _member(data, gid, user["id"])
-    if m is None or m["role"] != ROLE_KETUA:
-        db.add_log(data, user["id"], "AKSES_DITOLAK",
-                   f"Mencoba mengatur interval pengingat di kelompok #{gid}")
-        db.save(data)
-        return False, "Akses ditolak: hanya ketua yang dapat mengatur interval pengingat."
-    s = str(days or "").strip()
-    if not s.isdigit() or not 1 <= int(s) <= 30:
-        return False, "Interval harus angka 1 sampai 30 hari."
-    lama = g.get("reminder_interval", DEFAULT_INTERVAL)
-    g["reminder_interval"] = int(s)
-    db.add_log(data, user["id"], "ATUR_INTERVAL_PENGINGAT",
-               f"Interval pengingat tunggakan kelompok '{g['name']}'",
-               old=f"{lama} hari", new=f"{int(s)} hari")
-    db.save(data)
-    return True, f"Pengingat tunggakan dikirim setiap {int(s)} hari."
-
-
-def run_reminders(today_=None):
-    """Satu putaran penjadwal. H-3, H-1, dan hari H bagi yang belum bayar;
-    setelah jatuh tempo, pengingat lanjutan sesuai interval bagi yang terlambat.
-    Anggota berstatus lunas atau menunggu verifikasi tidak menerima pengingat.
-    Mengembalikan daftar notifikasi yang baru dikirim."""
-    t = today_ or pay.today()
-    data = db.load()
-    baru = []
-    for g in data["groups"]:
-        atur = g.get("rules")
-        if g.get("mode") != "arisan" or not atur:
-            continue
-        rnd = pay.current_round(g)
-        if rnd > atur["rounds"]:
-            continue
-        due = pay.due_date(g, t)
-        sisa = (due - t).days
-        st = pay.payment_statuses({"id": g["owner_id"]}, g["id"], t)
-        if st is None:
-            continue
-        interval = g.get("reminder_interval", DEFAULT_INTERVAL)
-        for r in st["rows"]:
-            uid = r["user_id"]
-            if sisa in PRE_DAYS and r["status"] == pay.ST_BELUM:
-                kapan = "hari ini" if sisa == 0 else f"{sisa} hari lagi"
-                n = deliver(
-                    data, uid, g["id"], K_PRA,
-                    f"Pengingat: iuran '{g['name']}' putaran {rnd} sebesar "
-                    f"{format_rupiah(atur['iuran'])} jatuh tempo {kapan} "
-                    f"({pay.format_date(due.isoformat())}). Segera bayar dan "
-                    f"konfirmasi di SAMARATA.",
-                    f"pra:{g['id']}:{due.isoformat()}:H{sisa}", t.isoformat())
-            elif sisa < 0 and r["status"] == pay.ST_TERLAMBAT:
-                terakhir = [date.fromisoformat(n["sent_on"])
-                            for n in data["notifications"]
-                            if n.get("kind") == K_TUNGGAKAN
-                            and n.get("user_id") == uid
-                            and n.get("group_id") == g["id"] and n.get("sent_on")]
-                if terakhir and (t - max(terakhir)).days < interval:
-                    continue
-                n = deliver(
-                    data, uid, g["id"], K_TUNGGAKAN,
-                    f"Tunggakan: iuran '{g['name']}' putaran {rnd} terlambat "
-                    f"{-sisa} hari. Segera lakukan pembayaran.",
-                    f"tunggak:{g['id']}:{due.isoformat()}:{t.isoformat()}",
-                    t.isoformat())
-            else:
-                continue
-            if n:
-                baru.append(n)
-    if baru:
-        db.save(data)
-    return baru
-
-
-# ---------- notifikasi aktivitas (TC53-TC55) ----------
+# ---------- notifikasi aktivitas () ----------
 def _bendahara_ids(data, gid):
+    """Fungsi internal untuk mendukung bendahara ids."""
     return [u for u in _members(data, gid) if pay.is_treasurer(data, u, gid)]
 
 
@@ -175,14 +84,15 @@ def _giliran_setelah(data, g, rnd):
 
 
 def sync_events():
-    """Membuat notifikasi dari kejadian di data: pembayaran masuk (TC53),
-    diverifikasi/ditolak (TC54), undian selesai dan penyerahan dana (TC55).
+    """Membuat notifikasi dari kejadian di data: pembayaran masuk (),
+    diverifikasi/ditolak (), undian selesai dan penyerahan dana ().
     Aman dipanggil berulang. Mengembalikan notifikasi baru."""
     data = db.load()
     baru = []
     gmap = {g["id"]: g for g in data["groups"]}
 
     def kirim(uid, gid, kind, pesan, key):
+        """Menjalankan fungsi kirim."""
         n = deliver(data, uid, gid, kind, pesan, key)
         if n:
             baru.append(n)
@@ -237,18 +147,20 @@ def sync_events():
 
 
 def tick(today_=None):
-    """Simulasi penjadwal latar belakang: pengingat + notifikasi kejadian."""
-    return len(run_reminders(today_)) + len(sync_events())
+    """Sinkronisasi notifikasi kejadian tanpa pengingat pembayaran."""
+    return len(sync_events())
 
 
 # ---------- kotak masuk ----------
 def _milik(n, user):
+    """Fungsi internal untuk mendukung milik."""
     if n.get("user_id") is not None:
         return n["user_id"] == user["id"]
     return n.get("to_phone") == user["phone"]  # undangan nomor HP (Push 2)
 
 
 def inbox(user):
+    """Menjalankan fungsi inbox."""
     data = db.load()
     nama = {g["id"]: g["name"] for g in data["groups"]}
     rows = [{
@@ -262,10 +174,12 @@ def inbox(user):
 
 
 def unread_count(user):
+    """Menjalankan fungsi unread count."""
     return sum(1 for r in inbox(user) if not r["read"])
 
 
 def mark_all_read(user):
+    """Menjalankan fungsi mark all read."""
     data = db.load()
     ubah = False
     for n in data["notifications"]:

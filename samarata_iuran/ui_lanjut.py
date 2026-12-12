@@ -1,5 +1,6 @@
 """Menu terminal lanjutan: atas nama anggota, denda, tabungan, keberatan."""
 from samarata import groups
+from samarata.rules import format_rupiah
 
 from . import objections, savings, treasury
 from . import payments as pay
@@ -7,6 +8,7 @@ from .ui import garis, tampil
 
 
 def _pilih_anggota(user, gid, judul="Pilih anggota"):
+    """Fungsi internal untuk mendukung pilih anggota."""
     anggota = pay.member_list(user, gid) or []
     for i, m in enumerate(anggota, 1):
         print(f"{i}. {m['email']} - {m['role']}")
@@ -17,8 +19,9 @@ def _pilih_anggota(user, gid, judul="Pilih anggota"):
     return None
 
 
-# ---------- TC33 ----------
+# ----------  ----------
 def menu_catat_atas_nama(user, group):
+    """Menangani menu catat atas nama."""
     gid = group["id"]
     garis()
     print(f"CATAT PEMBAYARAN ATAS NAMA ANGGOTA - {group['name']}")
@@ -35,24 +38,52 @@ def menu_catat_atas_nama(user, group):
     tampil(ok, pesan)
 
 
-# ---------- TC37 ----------
+# ----------  ----------
 def menu_denda(user, group):
+    """Menangani menu denda."""
     gid = group["id"]
     while True:
         garis()
         print(f"DENDA KETERLAMBATAN - {group['name']}")
         info = treasury.get_late_fee(user, gid)
-        print(f"Status: {info['text'] if info else '-'}")
-        print("1. Aktifkan / ubah nominal denda")
-        print("2. Nonaktifkan")
+        print(f"Denda otomatis: {'Aktif' if info and info['enabled'] else 'Nonaktif'}")
+        print(f"Nominal otomatis: {format_rupiah(info['amount']) if info and info['amount'] else 'Rp0'}")
+        print(f"Masa tenggang: {info['grace_days'] if info else 0} hari dari jatuh tempo")
+        print("\n1. Aktifkan / ubah denda otomatis")
+        print("2. Nonaktifkan denda otomatis")
+        print("3. Tambah / ubah denda manual anggota")
+        print("4. Bebaskan denda")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1":
-            nominal = input("Nominal denda (contoh Rp5.000): ")
-            ok, pesan = treasury.set_late_fee(user, gid, True, nominal)
+            nominal = input("Nominal denda otomatis (contoh Rp25.000): ").strip()
+            tenggang = input("Masa tenggang hari (contoh 3): ").strip() or "0"
+            ok, pesan = treasury.set_late_fee(user, gid, True, nominal, tenggang)
             tampil(ok, pesan)
         elif pil == "2":
             ok, pesan = treasury.set_late_fee(user, gid, False)
+            tampil(ok, pesan)
+        elif pil == "3":
+            from samarata import db
+            data = db.load()
+            anggota = [m for m in data["members"]
+                       if m["group_id"] == gid and m["user_id"] != user["id"]]
+            if not anggota:
+                print("Belum ada anggota lain.")
+                continue
+            for no, member in enumerate(anggota, 1):
+                target = next(u for u in data["users"] if u["id"] == member["user_id"])
+                print(f"{no}. {target['email']}")
+            pilihan = input("Pilih anggota: ").strip()
+            nominal = input("Nominal denda manual (contoh Rp10.000): ").strip()
+            if pilihan.isdigit() and 1 <= int(pilihan) <= len(anggota):
+                uid = anggota[int(pilihan) - 1]["user_id"]
+                ok, pesan = treasury.set_manual_late_fee(user, gid, uid, nominal)
+                tampil(ok, pesan)
+            else:
+                print("Pilihan anggota tidak valid.")
+        elif pil == "4":
+            ok, pesan = treasury.clear_manual_late_fee(user, gid)
             tampil(ok, pesan)
         elif pil == "0":
             return
@@ -60,8 +91,9 @@ def menu_denda(user, group):
             print("Pilihan tidak dikenal.")
 
 
-# ---------- TC34-TC36 ----------
+# ----------  ----------
 def menu_tabungan(user, group):
+    """Menangani menu tabungan."""
     gid = group["id"]
     while True:
         garis()
@@ -108,8 +140,9 @@ def menu_tabungan(user, group):
             print("Menu tidak tersedia.")
 
 
-# ---------- TC65-TC67 ----------
+# ----------  ----------
 def _cetak_transaksi(r):
+    """Fungsi internal untuk mendukung cetak transaksi."""
     baris = (f"#{r['id']} {r['kind'].upper()} putaran {r['round_no']} - "
              f"{r['email']} - {r['amount_text']} - {r['date_text']} - "
              f"{r['status'].upper()}")
@@ -123,6 +156,7 @@ def _cetak_transaksi(r):
 
 
 def _cetak_jejak(t):
+    """Fungsi internal untuk mendukung cetak jejak."""
     print(f"Jejak transaksi #{t['payment_id']}:")
     for e in t["chain"]:
         label = "ASLI" if e["kind"] != "koreksi" else "KOREKSI"
@@ -134,6 +168,7 @@ def _cetak_jejak(t):
 
 
 def _id_input(label):
+    """Fungsi internal untuk mendukung id input."""
     no = input(label).strip().lstrip("#")
     if no.isdigit():
         return int(no)
@@ -142,6 +177,7 @@ def _id_input(label):
 
 
 def menu_transaksi(user, group):
+    """Menangani menu transaksi."""
     gid = group["id"]
     while True:
         garis()
@@ -186,6 +222,7 @@ def menu_transaksi(user, group):
 
 
 def menu_keberatan_bendahara(user, group):
+    """Menangani menu keberatan bendahara."""
     gid = group["id"]
     while True:
         garis()

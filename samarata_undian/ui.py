@@ -1,6 +1,4 @@
 """Menu terminal untuk undian, giliran, pertukaran, dan lelang."""
-import time
-
 from samarata import groups
 from samarata.rules import format_rupiah
 
@@ -9,18 +7,22 @@ from . import common as c
 
 
 def garis():
+    """Menjalankan fungsi garis."""
     print("=" * 50)
 
 
 def tampil(ok, pesan):
+    """Menampilkan pesan hasil operasi kepada pengguna."""
     print(("[OK] " if ok else "[GAGAL] ") + pesan)
 
 
 def _ketua(user, gid):
+    """Fungsi internal untuk mendukung ketua."""
     return groups.get_role(user["id"], gid) == groups.ROLE_KETUA
 
 
 def _pilih_anggota(user, gid, judul, kecuali=None):
+    """Fungsi internal untuk mendukung pilih anggota."""
     rows = [r for r in (draws.members(user, gid) or []) if r["user_id"] != kecuali]
     for i, r in enumerate(rows, 1):
         print(f"{i}. {r['email']} - {r['role']}")
@@ -32,12 +34,14 @@ def _pilih_anggota(user, gid, judul, kecuali=None):
 
 
 def _angka(teks):
+    """Fungsi internal untuk mendukung angka."""
     t = str(teks).strip().lstrip("#")
     return int(t) if t.isdigit() else None
 
 
 # ---------- giliran dan undian ----------
 def cetak_overview(o):
+    """Mencetak informasi overview."""
     nama = "Urutan Tetap" if o["mode"] == c.MODE_TETAP else "Undian Acak"
     print(f"Mode giliran     : {nama}")
     putaran = f"{o['round']}" + (f" dari {o['total_rounds']}" if o["total_rounds"] else "")
@@ -50,14 +54,8 @@ def cetak_overview(o):
         print("Belum bernomor   : " + ", ".join(o["tanpa_nomor"]))
 
 
-def _animasi(names, winner):
-    for i, f in enumerate(draws.animation_frames(names, winner, steps=25)):
-        print("\r  >> " + f.ljust(40), end="", flush=True)
-        time.sleep(0.05 + i * 0.006)
-    print()
-
-
 def menu_jalankan_undian(user, group):
+    """Menangani menu jalankan undian."""
     gid = group["id"]
     o = draws.overview(user, gid)
     if o and o["mode"] == c.MODE_TETAP:
@@ -69,18 +67,15 @@ def menu_jalankan_undian(user, group):
     if input("Mulai undian? (y/n): ").strip().lower() != "y":
         print("Dibatalkan.")
         return
-    animasi = input("Tampilkan animasi? (y/n): ").strip().lower() == "y"
-    ok, pesan, rec = draws.run_draw(user, gid, animated=animasi)
+    ok, pesan, rec = draws.run_draw(user, gid)
     if not ok:
         tampil(False, pesan)
         return
-    if animasi:
-        hasil = draws.list_draws(user, gid)[-1]
-        _animasi(hasil["participant_emails"], hasil["winner_email"])
     tampil(True, pesan)
 
 
 def menu_riwayat_undian(user, group):
+    """Menangani menu riwayat undian."""
     gid = group["id"]
     while True:
         garis()
@@ -112,6 +107,7 @@ def menu_riwayat_undian(user, group):
 
 
 def menu_riwayat_penerima(user, group):
+    """Menangani menu riwayat penerima."""
     garis()
     print(f"RIWAYAT PENERIMA DANA - {group['name']}")
     rows = payout.list_handovers(user, group["id"]) or []
@@ -120,10 +116,11 @@ def menu_riwayat_penerima(user, group):
     for r in rows:
         print(f"Putaran {r['round_no']}: {r['email']} - dana "
               f"{format_rupiah(r['collected'])} - biaya admin "
-              f"{format_rupiah(r['fee_amount'])} - bersih {format_rupiah(r['net'])}")
+              f"bersih {format_rupiah(r['net'])}")
 
 
 def menu_penyerahan(user, group):
+    """Menangani menu penyerahan."""
     gid = group["id"]
     ok, pesan, p = payout.preview(user, gid)
     if not ok:
@@ -134,7 +131,6 @@ def menu_penyerahan(user, group):
     print(f"Penerima            : {p['recipient_email']}")
     print(f"Dana terkumpul      : {format_rupiah(p['collected'])} "
           f"({p['paid_count']} dari {p['member_count']} anggota lunas)")
-    print(f"Biaya administrasi  : {p['fee_text']} = {format_rupiah(p['fee_amount'])}")
     print(f"Jumlah bersih       : {format_rupiah(p['net'])}")
     if p["paid_count"] < p["member_count"]:
         print("PERHATIAN: belum semua anggota lunas.")
@@ -145,32 +141,8 @@ def menu_penyerahan(user, group):
     tampil(ok, pesan)
 
 
-def menu_atur_mode(user, group):
-    gid = group["id"]
-    garis()
-    print("ATUR MODE GILIRAN")
-    print("1. Undian Acak")
-    print("2. Urutan Tetap")
-    pil = input("Pilih mode: ").strip()
-    if pil == "1":
-        tampil(*draws.set_mode(user, gid, c.MODE_UNDIAN))
-    elif pil == "2":
-        rows = draws.members(user, gid) or []
-        for i, r in enumerate(rows, 1):
-            print(f"{i}. {r['email']}")
-        teks = input("Urutan penerima (nomor dipisah koma, contoh 2,1,3): ")
-        try:
-            ids = [rows[int(x) - 1]["user_id"] for x in teks.split(",")
-                   if x.strip()]
-        except (ValueError, IndexError):
-            print("Urutan tidak valid.")
-            return
-        tampil(*draws.set_mode(user, gid, c.MODE_TETAP, ids))
-    else:
-        print("Pilihan tidak dikenal.")
-
-
 def menu_giliran(user, group):
+    """Menangani menu giliran."""
     gid = group["id"]
     while True:
         garis()
@@ -183,10 +155,9 @@ def menu_giliran(user, group):
         ketua = _ketua(user, gid)
         print("\n1. Riwayat Hasil Undian")
         print("2. Riwayat Penerima Dana")
-        if ketua:  # TC49: anggota biasa tidak melihat menu ini
+        if ketua:  # : anggota biasa tidak melihat menu ini
             print("3. Jalankan Undian")
-            print("4. Atur Mode Giliran")
-            print("5. Catat Penyerahan Dana")
+            print("4. Catat Penyerahan Dana")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1":
@@ -196,8 +167,6 @@ def menu_giliran(user, group):
         elif pil == "3" and ketua:
             menu_jalankan_undian(user, group)
         elif pil == "4" and ketua:
-            menu_atur_mode(user, group)
-        elif pil == "5" and ketua:
             menu_penyerahan(user, group)
         elif pil == "0":
             return
@@ -207,6 +176,7 @@ def menu_giliran(user, group):
 
 # ---------- pertukaran giliran ----------
 def menu_tukar(user, group):
+    """Menangani menu tukar."""
     gid = group["id"]
     while True:
         garis()
@@ -255,6 +225,7 @@ def menu_tukar(user, group):
 
 # ---------- lelang ----------
 def menu_lelang(user, group):
+    """Menangani menu lelang."""
     gid = group["id"]
     while True:
         garis()
@@ -277,7 +248,7 @@ def menu_lelang(user, group):
         ketua = _ketua(user, gid)
         print("\n1. Pasang Penawaran")
         print("2. Coba Ubah Hasil Lelang")
-        if ketua:  # TC49
+        if ketua:  # 
             print("3. Buka Lelang")
             print("4. Tutup Lelang dan Tetapkan Pemenang")
             print("5. Batalkan Lelang")

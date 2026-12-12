@@ -1,4 +1,4 @@
-"""Log aktivitas: siapa mengubah apa dan kapan (SKPL 3.1.5c, TC61).
+"""Log aktivitas: siapa mengubah apa dan kapan.
 
 Tabel logs tidak menyimpan id kelompok, jadi kelompoknya ditentukan dari isi
 detail (id kelompok, nama kelompok, atau id transaksi/pertukaran/lelang).
@@ -12,7 +12,6 @@ LABEL = {
     "BUAT_KELOMPOK": "Membuat kelompok", "GABUNG_KELOMPOK": "Bergabung ke kelompok",
     "BUAT_UNDANGAN": "Membuat undangan", "UNDANG_NOMOR_HP": "Mengundang lewat nomor HP",
     "ATUR_KELOMPOK": "Mengubah aturan kelompok",
-    "ATUR_BIAYA_ADMIN": "Mengubah biaya administrasi",
     "PUTARAN_SELESAI": "Putaran selesai",
     "KONFIRMASI_PEMBAYARAN": "Konfirmasi pembayaran",
     "VERIFIKASI_PEMBAYARAN": "Verifikasi pembayaran",
@@ -27,8 +26,7 @@ LABEL = {
     "ATUR_MODE_GILIRAN": "Mengubah mode giliran",
     "TUKAR_GILIRAN": "Pertukaran giliran", "BUKA_LELANG": "Membuka lelang",
     "TAWAR_LELANG": "Penawaran lelang", "LELANG_DITETAPKAN": "Hasil lelang ditetapkan",
-    "ATUR_INTERVAL_PENGINGAT": "Mengubah interval pengingat",
-    "EKSPOR_LAPORAN": "Mengekspor laporan", "AKSES_DITOLAK": "Akses ditolak",
+    "AKSES_DITOLAK": "Akses ditolak",
 }
 
 _REF = {
@@ -45,6 +43,7 @@ _REF = {
 
 
 def _gids(data, lg):
+    """Fungsi internal untuk mendukung gids."""
     act, det = lg["action"], lg.get("detail") or ""
     if act in ("LOGIN", "REGISTER"):
         return set()

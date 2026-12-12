@@ -1,21 +1,23 @@
-"""Riwayat transaksi lengkap dengan filter (SKPL 3.1.5b, TC60)."""
+"""Riwayat transaksi lengkap dengan filter."""
 from samarata import db
 from samarata.groups import _member
 from samarata.rules import format_rupiah
 from samarata_iuran import payments as pay
 
 TYPES = ["iuran", "denda", "koreksi", "setoran", "penarikan",
-         "penyerahan dana", "biaya administrasi", "undian",
+         "penyerahan dana", "undian",
          "tukar giliran", "lelang"]
 
 
 def _row(ts, tgl, jenis, anggota, ket, nominal=None):
+    """Fungsi internal untuk mendukung row."""
     return {"ts": ts, "date": tgl, "type": jenis, "member": anggota,
             "desc": ket, "amount": nominal,
             "amount_text": format_rupiah(nominal) if nominal is not None else "-"}
 
 
 def entries(data, gid):
+    """Menjalankan fungsi entries."""
     em = lambda uid: next((u["email"] for u in data["users"] if u["id"] == uid), "?")
     rows = []
     for p in data["payments"]:
@@ -45,9 +47,6 @@ def entries(data, gid):
         rows.append(_row(h["time"], h["time"][:10], "penyerahan dana", who,
                          f"Putaran {h['round_no']}: dana {format_rupiah(h['collected'])}, "
                          f"bersih {format_rupiah(h['net'])}", h["net"]))
-        rows.append(_row(h["time"], h["time"][:10], "biaya administrasi", who,
-                         f"Biaya administrasi putaran {h['round_no']} ({h['fee_text']}) "
-                         f"dipotong dari dana", h["fee_amount"]))
     for d in data["draws"]:
         if d["group_id"] == gid:
             rows.append(_row(d["time"], d["time"][:10], "undian", em(d["winner_id"]),

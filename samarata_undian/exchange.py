@@ -1,4 +1,4 @@
-"""Pertukaran giliran antar dua anggota (SKPL 3.1.3 f, TC45-TC46).
+"""Pertukaran giliran antar dua anggota.
 Alur: A mengajukan, B menyetujui, ketua menyetujui."""
 from samarata import db
 from samarata.groups import _group, _member
@@ -7,6 +7,7 @@ from . import common as c
 
 
 def _find(data, gid, sid):
+    """Fungsi internal untuk mendukung find."""
     return next((s for s in data["swaps"]
                  if s["id"] == sid and s["group_id"] == gid), None)
 

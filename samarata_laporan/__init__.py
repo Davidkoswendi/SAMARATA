@@ -1,1 +1,1 @@
-"""SAMARATA - pengingat, notifikasi, dasbor, riwayat, log, ekspor (SKPL 3.1.4-3.1.5)."""
+"""SAMARATA - pengingat, notifikasi, dasbor, riwayat, log, ekspor."""

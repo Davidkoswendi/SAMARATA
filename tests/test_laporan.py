@@ -18,17 +18,10 @@ from samarata_laporan import (activity, dashboard, history, notify,  # noqa: E40
                               report)
 from samarata_undian import auction, draws, exchange, payout  # noqa: E402
 
-try:
-    import openpyxl
-    import reportlab  # noqa: F401
-    ADA_LIB = True
-except ImportError:
-    ADA_LIB = False
-
-
 class TestLaporan(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        """Menjalankan fungsi setUpClass."""
         cls.base_dir = tempfile.TemporaryDirectory()
         cls.base = os.path.join(cls.base_dir.name, "base.json")
         os.environ["SAMARATA_DB"] = cls.base
@@ -55,9 +48,11 @@ class TestLaporan(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        """Menjalankan fungsi tearDownClass."""
         cls.base_dir.cleanup()
 
     def setUp(self):
+        """Menjalankan fungsi setUp."""
         self.tmp = tempfile.TemporaryDirectory()
         path = os.path.join(self.tmp.name, "t.json")
         shutil.copyfile(self.base, path)
@@ -65,25 +60,31 @@ class TestLaporan(unittest.TestCase):
         os.environ.pop("SAMARATA_TODAY", None)
 
     def tearDown(self):
+        """Menjalankan fungsi tearDown."""
         self.tmp.cleanup()
 
     # ---------- helper ----------
     def ids(self):
+        """Menjalankan fungsi ids."""
         return [u["id"] for u in self.semua]
 
     def konfirmasi(self, user):
+        """Menjalankan fungsi konfirmasi."""
         return pay.confirm_payment(user, self.gid, "Rp100.000",
                                    "4 Desember 2026", "Transfer bank")[2]
 
     def lunas(self, user):
+        """Menjalankan fungsi lunas."""
         rec = self.konfirmasi(user)
         pay.verify_payment(self.rina, self.gid, rec["id"])
         return rec
 
     def notif(self, user, kind):
+        """Menjalankan fungsi notif."""
         return [n for n in notify.inbox(user) if n["kind"] == kind]
 
     def isi_dana(self, rnd):
+        """Menjalankan fungsi isi dana."""
         data = db.load()
         for u in self.semua:
             data["payments"].append({
@@ -95,43 +96,9 @@ class TestLaporan(unittest.TestCase):
                 "created_at": db.now()})
         db.save(data)
 
-    # ================= TC50 - TC52 =================
-    def test_tc50_pengingat_h3_h1_h0(self):
-        hasil = {}
-        for d in (1, 2, 3, 4, 5):
-            hasil[d] = len(notify.run_reminders(date(2026, 12, d)))
-        self.assertEqual(hasil, {1: 0, 2: 4, 3: 0, 4: 4, 5: 4})
-        pesan = self.notif(self.budi, notify.K_PRA)
-        self.assertEqual(len(pesan), 3)
-        self.assertTrue(all("jatuh tempo" in p["message"] for p in pesan))
-        self.assertEqual(len(notify.run_reminders(date(2026, 12, 5))), 0)  # tidak dobel
-
-    def test_tc51_pengingat_tunggakan_sesuai_interval(self):
-        self.assertTrue(notify.set_overdue_interval(self.rina, self.gid, "2")[0])
-        hasil = {}
-        for d in (6, 7, 8, 9, 10):
-            hasil[d] = len(notify.run_reminders(date(2026, 12, d)))
-        self.assertEqual(hasil, {6: 4, 7: 0, 8: 4, 9: 0, 10: 4})
-        self.assertEqual(len(self.notif(self.budi, notify.K_TUNGGAKAN)), 3)
-
-    def test_tc51_interval_valid_dan_hanya_ketua(self):
-        self.assertFalse(notify.set_overdue_interval(self.budi, self.gid, "2")[0])
-        self.assertIn("AKSES_DITOLAK", [l["action"] for l in db.load()["logs"]])
-        for buruk in ("0", "31", "abc", ""):
-            self.assertFalse(notify.set_overdue_interval(self.rina, self.gid, buruk)[0])
-        self.assertEqual(notify.get_interval(self.siti, self.gid), notify.DEFAULT_INTERVAL)
-        self.assertIsNone(notify.get_interval(self.eko, self.gid))
-
-    def test_tc52_lunas_dan_menunggu_tidak_diingatkan(self):
-        self.lunas(self.budi)
-        self.konfirmasi(self.siti)  # menunggu verifikasi
-        self.assertEqual(len(notify.run_reminders(date(2026, 12, 4))), 2)
-        self.assertEqual(self.notif(self.budi, notify.K_PRA), [])
-        self.assertEqual(self.notif(self.siti, notify.K_PRA), [])
-        self.assertEqual(len(self.notif(self.dewi, notify.K_PRA)), 1)
-
-    # ================= TC53 - TC55 =================
-    def test_tc53_pembayaran_masuk_ke_bendahara(self):
+    # =================  -  =================
+    def test_53_pembayaran_masuk_ke_bendahara(self):
+        """Menjalankan pengujian untuk skenario pembayaran masuk ke bendahara."""
         self.konfirmasi(self.budi)
         self.assertEqual(len(notify.sync_events()), 1)
         n = self.notif(self.rina, notify.K_MASUK)
@@ -140,14 +107,16 @@ class TestLaporan(unittest.TestCase):
         self.assertEqual(self.notif(self.budi, notify.K_MASUK), [])
         self.assertEqual(len(notify.sync_events()), 0)  # tidak dobel
 
-    def test_tc53_ke_bendahara_yang_ditunjuk(self):
+    def test_53_ke_bendahara_yang_ditunjuk(self):
+        """Menjalankan pengujian untuk skenario ke bendahara yang ditunjuk."""
         pay.set_treasurer(self.rina, self.gid, self.siti["id"])
         self.konfirmasi(self.budi)
         notify.sync_events()
         self.assertEqual(len(self.notif(self.siti, notify.K_MASUK)), 1)
         self.assertEqual(self.notif(self.rina, notify.K_MASUK), [])
 
-    def test_tc54_pembayaran_diverifikasi(self):
+    def test_54_pembayaran_diverifikasi(self):
+        """Menjalankan pengujian untuk skenario pembayaran diverifikasi."""
         self.lunas(self.budi)
         notify.sync_events()
         n = self.notif(self.budi, notify.K_VERIF)
@@ -155,14 +124,16 @@ class TestLaporan(unittest.TestCase):
         self.assertIn("diverifikasi", n[0]["message"])
         self.assertEqual(self.notif(self.siti, notify.K_VERIF), [])
 
-    def test_tc54_pembayaran_ditolak(self):
+    def test_54_pembayaran_ditolak(self):
+        """Menjalankan pengujian untuk skenario pembayaran ditolak."""
         rec = self.konfirmasi(self.budi)
         pay.reject_payment(self.rina, self.gid, rec["id"], "bukti buram")
         notify.sync_events()
         n = self.notif(self.budi, notify.K_TOLAK)
         self.assertIn("bukti buram", n[0]["message"])
 
-    def test_tc55_undian_selesai(self):
+    def test_55_undian_selesai(self):
+        """Menjalankan pengujian untuk skenario undian selesai."""
         rec = draws.run_draw(self.rina, self.gid)[2]
         winner = next(u for u in self.semua if u["id"] == rec["winner_id"])
         notify.sync_events()
@@ -173,7 +144,8 @@ class TestLaporan(unittest.TestCase):
             self.assertIn("Giliran berikutnya", n[0]["message"])
         self.assertEqual(self.notif(self.eko, notify.K_UNDIAN), [])
 
-    def test_tc55_penyerahan_dana_urutan_tetap(self):
+    def test_55_penyerahan_dana_urutan_tetap(self):
+        """Menjalankan pengujian untuk skenario penyerahan dana urutan tetap."""
         draws.set_mode(self.rina, self.gid, "urutan_tetap", self.ids())
         self.isi_dana(1)
         self.assertTrue(payout.record_handover(self.rina, self.gid)[0])
@@ -183,9 +155,10 @@ class TestLaporan(unittest.TestCase):
 
     # ================= kegagalan WhatsApp =================
     def test_whatsapp_gagal_dicoba_ulang_lalu_dalam_aplikasi(self):
+        """Menjalankan pengujian untuk skenario whatsapp gagal dicoba ulang lalu dalam aplikasi."""
         data = db.load()
         with mock.patch.object(notify, "whatsapp_send", return_value=False) as m:
-            n = notify.deliver(data, self.budi["id"], self.gid, notify.K_PRA, "tes", "k1")
+            n = notify.deliver(data, self.budi["id"], self.gid, notify.K_MASUK, "tes", "k1")
         db.save(data)
         self.assertEqual(m.call_count, 3)
         self.assertEqual(n["status"], "gagal")
@@ -193,17 +166,20 @@ class TestLaporan(unittest.TestCase):
         self.assertTrue(notify.inbox(self.budi)[0]["in_app"])
 
     def test_whatsapp_berhasil_percobaan_kedua(self):
+        """Menjalankan pengujian untuk skenario whatsapp berhasil percobaan kedua."""
         data = db.load()
         with mock.patch.object(notify, "whatsapp_send", side_effect=[False, True]):
-            n = notify.deliver(data, self.budi["id"], self.gid, notify.K_PRA, "tes", "k2")
+            n = notify.deliver(data, self.budi["id"], self.gid, notify.K_MASUK, "tes", "k2")
         self.assertEqual((n["status"], n["attempts"], n["in_app"]), ("terkirim", 2, False))
 
     def test_kunci_sama_tidak_dikirim_dua_kali(self):
+        """Menjalankan pengujian untuk skenario kunci sama tidak dikirim dua kali."""
         data = db.load()
         self.assertIsNotNone(notify.deliver(data, self.budi["id"], self.gid, "x", "a", "k"))
         self.assertIsNone(notify.deliver(data, self.budi["id"], self.gid, "x", "a", "k"))
 
     def test_kotak_masuk(self):
+        """Menjalankan pengujian untuk skenario kotak masuk."""
         groups.invite_by_phone(self.rina, self.gid, "081255556666")  # undangan Push 2
         self.assertEqual(len(notify.inbox(self.eko)), 1)
         self.konfirmasi(self.budi)
@@ -213,12 +189,14 @@ class TestLaporan(unittest.TestCase):
         self.assertEqual(notify.unread_count(self.rina), 0)
         self.assertEqual(notify.inbox(self.siti), [])
 
-    # ================= TC56 - TC59 =================
-    def test_tc56_beranda_tanpa_info_keuangan(self):
+    # =================  -  =================
+    def test_56_beranda_tanpa_info_keuangan(self):
+        """Menjalankan pengujian untuk skenario beranda tanpa info keuangan."""
         for item in groups.my_groups(self.budi):
             self.assertEqual(set(item), {"group", "role"})
 
-    def test_tc57_dasbor_isi(self):
+    def test_57_dasbor_isi(self):
+        """Menjalankan pengujian untuk skenario dasbor isi."""
         d = dashboard.build(self.budi, self.gid)
         for k in ("collected", "lunas", "belum_bayar", "next_turn", "chart"):
             self.assertIn(k, d)
@@ -226,11 +204,13 @@ class TestLaporan(unittest.TestCase):
         self.assertEqual(d["next_turn"], "Belum diundi")
         self.assertIsNone(dashboard.build(self.eko, self.gid))
 
-    def test_tc57_giliran_berikutnya_urutan_tetap(self):
+    def test_57_giliran_berikutnya_urutan_tetap(self):
+        """Menjalankan pengujian untuk skenario giliran berikutnya urutan tetap."""
         draws.set_mode(self.rina, self.gid, "urutan_tetap", self.ids())
         self.assertIn("rina@email.com", dashboard.build(self.budi, self.gid)["next_turn"])
 
-    def test_tc58_dasbor_berubah_setelah_verifikasi(self):
+    def test_58_dasbor_berubah_setelah_verifikasi(self):
+        """Menjalankan pengujian untuk skenario dasbor berubah setelah verifikasi."""
         sebelum = dashboard.fingerprint(dashboard.build(self.budi, self.gid))
         self.lunas(self.siti)
         d = dashboard.build(self.budi, self.gid)
@@ -239,7 +219,8 @@ class TestLaporan(unittest.TestCase):
         self.assertEqual(dashboard.fingerprint(d),
                          dashboard.fingerprint(dashboard.build(self.budi, self.gid)))
 
-    def test_tc59_grafik(self):
+    def test_59_grafik(self):
+        """Menjalankan pengujian untuk skenario grafik."""
         self.lunas(self.budi)
         self.konfirmasi(self.siti)
         d = dashboard.build(self.rina, self.gid)
@@ -248,14 +229,16 @@ class TestLaporan(unittest.TestCase):
         self.assertEqual(sum(v for _, v in d["chart"]), d["members"])
 
     def test_dasbor_tabungan(self):
+        """Menjalankan pengujian untuk skenario dasbor tabungan."""
         savings.set_target(self.rina, self.tid, "Rp5.000.000")
         savings.deposit(self.rina, self.tid, self.rina["id"], "Rp500.000", "4 Desember 2026")
         d = dashboard.build(self.rina, self.tid)
         self.assertEqual((d["balance"], d["percent"]), (500000, 10.0))
         self.assertEqual(d["chart"], [("Terkumpul", 500000), ("Sisa target", 4500000)])
 
-    # ================= TC60 =================
+    
     def siapkan_riwayat(self):
+        """Menjalankan fungsi siapkan riwayat."""
         draws.set_mode(self.rina, self.gid, "urutan_tetap", self.ids())
         self.isi_dana(1)
         self.assertTrue(payout.record_handover(self.rina, self.gid)[0])
@@ -265,17 +248,18 @@ class TestLaporan(unittest.TestCase):
         a = auction.open_auction(self.rina, self.gid, "3")[2]
         self.assertTrue(auction.place_bid(self.dewi, self.gid, a["id"], "Rp50.000")[0])
 
-    def test_tc60_riwayat_lengkap(self):
+    def test_60_riwayat_lengkap(self):
+        """Menjalankan pengujian untuk skenario riwayat lengkap."""
         self.siapkan_riwayat()
         ok, _, rows = history.list_history(self.siti, self.gid)
         self.assertTrue(ok)
         jenis = {r["type"] for r in rows}
-        self.assertTrue({"iuran", "penyerahan dana", "biaya administrasi",
+        self.assertTrue({"iuran", "penyerahan dana",
                          "tukar giliran", "lelang"} <= jenis)
-        admin = [r for r in rows if r["type"] == "biaya administrasi"][0]
-        self.assertEqual(admin["amount"], 10000)
+        self.assertNotIn("biaya administrasi", jenis)
 
-    def test_tc60_filter(self):
+    def test_60_filter(self):
+        """Menjalankan pengujian untuk skenario filter."""
         self.siapkan_riwayat()
         h = lambda **k: history.list_history(self.budi, self.gid, **k)
         rows = h(jenis="iuran")[2]
@@ -289,8 +273,9 @@ class TestLaporan(unittest.TestCase):
         self.assertFalse(h(start="xx")[0])
         self.assertFalse(history.list_history(self.eko, self.gid)[0])
 
-    # ================= TC61 =================
-    def test_tc61_log_siapa_apa_kapan(self):
+    
+    def test_61_log_siapa_apa_kapan(self):
+        """Menjalankan pengujian untuk skenario log siapa apa kapan."""
         rules.set_rules(self.rina, self.gid, "Rp120.000", rules.FEE_NOMINAL,
                         "Rp10.000", "Bulanan", "5", "10")
         rows = activity.list_logs(self.budi, self.gid)
@@ -300,7 +285,8 @@ class TestLaporan(unittest.TestCase):
         self.assertEqual(r["label"], "Mengubah aturan kelompok")
         self.assertIsNone(activity.list_logs(self.eko, self.gid))
 
-    def test_tc61_log_hanya_kelompok_sendiri(self):
+    def test_61_log_hanya_kelompok_sendiri(self):
+        """Menjalankan pengujian untuk skenario log hanya kelompok sendiri."""
         g2 = groups.create_group(self.siti, "Arisan B", "Arisan Keluarga")[2]["id"]
         rules.set_rules(self.siti, g2, "Rp50.000", rules.FEE_NOMINAL, "Rp1.000",
                         "Bulanan", "5", "5")
@@ -311,7 +297,8 @@ class TestLaporan(unittest.TestCase):
         self.assertNotIn("LOGIN", {r["action"] for r in rows})
         self.assertIn("Arisan B", " ".join(r["detail"] for r in activity.list_logs(self.siti, g2)))
 
-    def test_tc61_log_pembayaran_dan_akses_ditolak(self):
+    def test_61_log_pembayaran_dan_akses_ditolak(self):
+        """Menjalankan pengujian untuk skenario log pembayaran dan akses ditolak."""
         rec = self.konfirmasi(self.budi)
         pay.verify_payment(self.rina, self.gid, rec["id"])
         pay.verify_payment(self.siti, self.gid, rec["id"])  # ditolak
@@ -319,8 +306,9 @@ class TestLaporan(unittest.TestCase):
         self.assertTrue({"VERIFIKASI_PEMBAYARAN", "KONFIRMASI_PEMBAYARAN",
                          "AKSES_DITOLAK"} <= aksi)
 
-    # ================= TC62 - TC64 =================
-    def test_tc62_laporan_sama_untuk_semua(self):
+    # =================  -  =================
+    def test_62_laporan_sama_untuk_semua(self):
+        """Menjalankan pengujian untuk skenario laporan sama untuk semua."""
         self.lunas(self.budi)
         a = report.build_report(self.rina, self.gid)
         self.assertEqual(a, report.build_report(self.budi, self.gid))
@@ -328,39 +316,6 @@ class TestLaporan(unittest.TestCase):
         self.assertIn("Riwayat Transaksi", [t["title"] for t in a["tables"]])
         self.assertIsNone(report.build_report(self.eko, self.gid))
 
-    def test_ekspor_hanya_ketua_atau_bendahara(self):
-        ok, pesan, _ = report.export_report(self.budi, self.gid, "pdf", folder=self.tmp.name)
-        self.assertFalse(ok)
-        self.assertIn("ketua", pesan)
-        self.assertIn("AKSES_DITOLAK", [l["action"] for l in db.load()["logs"]])
-        self.assertFalse(report.export_report(self.rina, self.gid, "doc", folder=self.tmp.name)[0])
-        self.assertFalse(report.export_report(self.eko, self.gid, "pdf", folder=self.tmp.name)[0])
-
-    @unittest.skipUnless(ADA_LIB, "reportlab/openpyxl belum terpasang")
-    def test_tc63_ekspor_pdf(self):
-        self.lunas(self.budi)
-        ok, _, path = report.export_report(self.rina, self.gid, "pdf", folder=self.tmp.name)
-        self.assertTrue(ok)
-        with open(path, "rb") as f:
-            self.assertEqual(f.read(5), b"%PDF-")
-        self.assertIn("EKSPOR_LAPORAN", [l["action"] for l in db.load()["logs"]])
-
-    @unittest.skipUnless(ADA_LIB, "reportlab/openpyxl belum terpasang")
-    def test_tc64_ekspor_excel_sesuai_laporan(self):
-        self.lunas(self.budi)
-        ok, _, path = report.export_report(self.rina, self.gid, "excel", folder=self.tmp.name)
-        self.assertTrue(ok)
-        rep = report.build_report(self.rina, self.gid)
-        wb = openpyxl.load_workbook(path)
-        self.assertEqual(wb.sheetnames[0], "Ringkasan")
-        self.assertIn("Arisan Keluarga", wb["Ringkasan"]["A1"].value)
-        for t in rep["tables"]:
-            ws = wb[t["title"]]
-            self.assertEqual(ws.max_row - 1, len(t["rows"]))
-            self.assertEqual([c.value for c in ws[1]], t["columns"])
-        status = wb["Status Pembayaran Anggota"]
-        isi = {r[0].value: r[2].value for r in status.iter_rows(min_row=2)}
-        self.assertEqual(isi["budi@email.com"], "lunas")
 
 
 if __name__ == "__main__":

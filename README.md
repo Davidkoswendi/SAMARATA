@@ -1,176 +1,65 @@
 # SAMARATA
 
-Platform pencatatan **arisan dan tabungan bersama**, berbasis terminal dan ditulis dengan Python.
+Aplikasi terminal Python untuk mengelola kelompok arisan dan tabungan bersama.
+Data disimpan dalam JSON dan fitur dipuat sebagai plugin lokal.
 
-## Daftar Isi
+## Fitur Aktif
 
-- [Ringkasan Fitur](#ringkasan-fitur)
-- [Struktur Proyek](#struktur-proyek)
-- [Persiapan dan Menjalankan](#persiapan-dan-menjalankan)
-- [Detail Fitur](#detail-fitur)
-- [Pengujian](#pengujian)
-- [Akun Uji Coba](#akun-uji-coba)
+- Pendaftaran dan login pengguna dengan hash kata sandi.
+- Pembentukan kelompok Arisan atau Tabungan.
+- Undangan anggota melalui kode atau tautan.
+- Pengaturan iuran, periode, jatuh tempo, dan jumlah putaran.
+- Konfirmasi, verifikasi, penolakan, riwayat, dan koreksi pembayaran.
+- Pencatatan pembayaran atas nama anggota oleh bendahara atau ketua.
+- Tabungan dengan target, setoran, penarikan, dan ringkasan saldo.
+- Denda otomatis dengan masa tenggang serta denda manual per anggota.
+- Undian acak atau urutan tetap, pertukaran giliran, dan lelang.
+- Dasbor, riwayat transaksi, aktivitas, dan notifikasi dalam aplikasi.
 
-## Ringkasan Fitur
+## Struktur Modul
 
-| No | Fitur | Folder | Cakupan |
-|----|-------|--------|---------|
-| 1 | Akun & Kelompok | `samarata/` | Pendaftaran, login, kelompok, undangan, aturan |
-| 2 | Iuran & Verifikasi | `samarata_iuran/` | Pembayaran, verifikasi, denda, tabungan, keberatan |
-| 3 | Undian & Giliran | `samarata_undian/` | Undian, penyerahan dana, pertukaran giliran, lelang |
-| 4 | Laporan & Notifikasi | `samarata_laporan/` | Pengingat, notifikasi, dasbor, riwayat, log, ekspor |
+- `main.py`: menu terminal utama dan alur penggunaan aplikasi.
+- `samarata/`: akun, penyimpanan JSON, kelompok, undangan, dan aturan dasar.
+- `samarata_iuran/`: iuran, pembayaran, tabungan, denda, dan keberatan.
+- `samarata_undian/`: undian, giliran, pertukaran giliran, penyerahan dana, dan lelang.
+- `samarata_laporan/`: dasbor, riwayat transaksi, log aktivitas, dan notifikasi.
+- `tests/`: pengujian unit untuk setiap area fitur.
+- `data/samarata.json`: database JSON runtime.
 
-Fitur 1 adalah inti aplikasi. Fitur 2, 3, dan 4 berupa plugin yang dimuat otomatis oleh `samarata/plugins.py`.
+## Pemeliharaan Kode
 
-## Struktur Proyek
+Setiap fungsi memiliki docstring yang menjelaskan tujuan singkatnya. Nama internal
+yang diawali `_` umumnya merupakan fungsi pembantu untuk validasi, penyimpanan,
+atau pemrosesan data.
 
-```text
-SAMARATA/
-├── data/
-│   ├── laporan/               # Folder laporan
-│   └── samarata.json          # Penyimpanan data aplikasi
-│
-├── samarata/                  # Fitur 1: Akun & Kelompok (inti)
-│   ├── __init__.py
-│   ├── auth.py                # Pendaftaran dan login
-│   ├── db.py                  # Pengelolaan data
-│   ├── groups.py              # Kelompok dan undangan
-│   ├── plugins.py             # Pemuat fitur tambahan
-│   ├── rules.py               # Aturan kelompok
-│   └── ui.py                  # Tampilan terminal
-│
-├── samarata_iuran/            # Fitur 2: Iuran & Verifikasi
-│   ├── __init__.py
-│   ├── objections.py          # Keberatan dan koreksi
-│   ├── payments.py            # Pembayaran iuran
-│   ├── plugin.py              # Pendaftaran plugin
-│   ├── savings.py             # Tabungan
-│   ├── treasury.py            # Fungsi bendahara
-│   ├── ui_lanjut.py           # Tampilan lanjutan
-│   └── ui.py                  # Tampilan utama iuran
-│
-├── samarata_laporan/          # Fitur 4: Laporan & Notifikasi
-│   ├── __init__.py
-│   ├── activity.py            # Log aktivitas
-│   ├── dashboard.py           # Dasbor
-│   ├── exporter.py            # Ekspor data
-│   ├── history.py             # Riwayat
-│   ├── notify.py              # Pengingat dan notifikasi
-│   ├── plugin.py              # Pendaftaran plugin
-│   ├── report.py              # Penyusunan laporan
-│   └── ui.py                  # Tampilan laporan
-│
-├── samarata_undian/           # Fitur 3: Undian & Giliran
-│   ├── __init__.py
-│   ├── auction.py             # Lelang nomor urut
-│   ├── common.py              # Fungsi bersama
-│   ├── draws.py               # Undian
-│   ├── exchange.py            # Pertukaran giliran
-│   ├── payout.py              # Penyerahan dana
-│   ├── plugin.py              # Pendaftaran plugin
-│   └── ui.py                  # Tampilan undian
-│
-├── tests/                     # Tes otomatis
-│   ├── test_auth.py
-│   ├── test_groups.py
-│   ├── test_lanjutan.py
-│   ├── test_laporan.py
-│   ├── test_payments.py
-│   ├── test_plugins.py
-│   ├── test_rules.py
-│   └── test_undian.py
-│
-├── .gitignore
-├── main.py                    # Titik masuk aplikasi
-├── README.md
-└── requirements.txt           # Daftar dependensi
+Saat menambah fungsi baru:
+
+1. Tambahkan docstring ringkas yang menjelaskan tujuan dan perilaku fungsi.
+2. Pertahankan pemisahan tanggung jawab antara modul data, aturan bisnis, dan UI.
+3. Tambahkan atau perbarui test case pada folder `tests/`.
+4. Jalankan seluruh tes sebelum perubahan dianggap selesai.
+
+## Persyaratan
+
+- Python 3.10 atau lebih baru.
+
+## Menjalankan
+
+```powershell
+python main.py
 ```
-
-## Persiapan dan Menjalankan
-
-Pastikan Python sudah terpasang (disarankan versi 3.12). Jalankan semua perintah dari folder utama `SAMARATA/`.
-
-1. Pasang dependensi:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. Jalankan aplikasi:
-
-   ```bash
-   python main.py
-   ```
-
-3. Masuk dengan salah satu [akun uji coba](#akun-uji-coba), atau daftar akun baru.
-
-## Detail Fitur
-
-### Fitur 1: Akun & Kelompok
-
-- Pendaftaran dan login
-- Pembuatan kelompok dengan 4 jenis pilihan
-- Undangan melalui kode, tautan, atau nomor HP
-- Bergabung ke kelompok
-- Aturan kelompok
-- Biaya administrasi berupa nominal atau persentase
-- Aturan dan biaya ditampilkan sebelum anggota bergabung
-
-### Fitur 2: Iuran & Verifikasi
-
-Menu iuran muncul otomatis di dalam kelompok.
-
-- Konfirmasi pembayaran dengan unggah bukti (JPG/PNG)
-- Verifikasi atau penolakan oleh bendahara
-- Status pembayaran
-- Pencatatan pembayaran atas nama anggota
-- Denda keterlambatan
-- Tabungan: setoran, penarikan, dan saldo terhadap target
-- Pengajuan keberatan, dengan koreksi dicatat sebagai transaksi baru
-
-### Fitur 3: Undian & Giliran
-
-- Undian acak hanya untuk anggota yang belum menang
-- Hasil undian bersifat permanen
-- Animasi undian
-- Mode urutan tetap
-- Penyerahan dana dengan potongan biaya administrasi
-- Pertukaran giliran dengan persetujuan anggota tujuan dan ketua
-- Lelang nomor urut
-- Pembatasan peran ketua
-
-### Fitur 4: Laporan & Notifikasi
-
-- Pengingat dan notifikasi
-- Dasbor
-- Riwayat
-- Log aktivitas
-- Ekspor data
 
 ## Pengujian
 
-Jalankan seluruh tes:
-
-```bash
+```powershell
 python -m unittest discover tests -v
 ```
 
-Jalankan satu berkas tes saja, misalnya tes undian:
+## Penyimpanan Data
 
-```bash
-python -m unittest tests.test_undian -v
+Database default ada di `data/samarata.json`. Untuk memakai database JSON lain
+atau database sementara saat pengujian, set variabel lingkungan:
+
+```powershell
+$env:SAMARATA_DB = "C:\path\to\database.json"
 ```
-
-## Akun Uji Coba
-
-Gunakan email atau nomor HP untuk masuk.
-
-| No | Nomor HP | Email | Kata Sandi |
-|----|----------|-------|------------|
-| 1 | 082114479342 | - | 12345678 |
-| 2 | 08112205439 | - | 12345678 |
-| 3 | 08112275439 | rina@gmail.com | 12345678 |
-| 4 | 08112225439 | budi@gmail.com | 12345678 |
-| 5 | 08112295439 | siti@gmail.com | 12345678 |
-
-> **Catatan:** Akun di atas hanya untuk uji coba. Jangan gunakan kata sandi ini untuk akun asli.

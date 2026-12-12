@@ -1,4 +1,4 @@
-"""Keberatan dan koreksi transaksi (SKPL 3.1.6, TC65-TC67).
+"""Keberatan dan koreksi transaksi.
 Koreksi selalu transaksi baru; catatan lama tidak diubah atau dihapus."""
 from samarata import db
 from samarata.groups import _group, _member
@@ -13,15 +13,18 @@ KIND_KOREKSI = "koreksi"
 
 
 def _email(data, uid):
+    """Fungsi internal untuk mendukung email."""
     u = next((x for x in data["users"] if x["id"] == uid), None)
     return u["email"] if u else "?"
 
 
 def _kind(p):
+    """Fungsi internal untuk mendukung kind."""
     return p.get("kind", "iuran")
 
 
 def _corrections(data, payment_id):
+    """Fungsi internal untuk mendukung corrections."""
     return [p for p in data["payments"] if p.get("corrects") == payment_id]
 
 
@@ -32,6 +35,7 @@ def effective_amount(data, p) -> int:
 
 
 def _find_payment(data, group_id, payment_id):
+    """Fungsi internal untuk mendukung find payment."""
     return next((p for p in data["payments"]
                  if p["id"] == payment_id and p["group_id"] == group_id), None)
 
@@ -55,7 +59,7 @@ def list_transactions(user, group_id):
 
 
 def file_objection(user, group_id, payment_id, reason):
-    """TC65. Mengembalikan (ok, pesan, keberatan)."""
+    """. Mengembalikan (ok, pesan, keberatan)."""
     data = db.load()
     g = _group(data, group_id)
     if g is None:
@@ -110,7 +114,7 @@ def list_objections(user, group_id):
 
 
 def create_correction(user, group_id, objection_id, new_amount, note=""):
-    """TC66. Koreksi = transaksi baru. Mengembalikan (ok, pesan, transaksi_koreksi)."""
+    """. Koreksi = transaksi baru. Mengembalikan (ok, pesan, transaksi_koreksi)."""
     data = db.load()
     g = _group(data, group_id)
     if g is None:
@@ -179,6 +183,7 @@ def dismiss_objection(user, group_id, objection_id, reason):
 
 
 def _entry(data, p):
+    """Fungsi internal untuk mendukung entry."""
     return {"id": p["id"], "kind": _kind(p),
             "amount_text": format_rupiah(p["amount"]),
             "date_text": pay.format_date(p["paid_date"]),
@@ -188,7 +193,7 @@ def _entry(data, p):
 
 
 def trace(user, group_id, payment_id):
-    """Jejak transaksi: catatan lama, koreksi, dan keberatan terkait (TC67)."""
+    """Jejak transaksi: catatan lama, koreksi, dan keberatan terkait ()."""
     data = db.load()
     if _member(data, group_id, user["id"]) is None:
         return None

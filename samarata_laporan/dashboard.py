@@ -1,4 +1,4 @@
-"""Dasbor kelompok (SKPL 3.1.5a, TC57-TC59)."""
+"""Dasbor kelompok."""
 import hashlib
 import json
 
@@ -9,6 +9,7 @@ from samarata_iuran import payments as pay
 
 
 def _email(data, uid):
+    """Fungsi internal untuk mendukung email."""
     u = next((x for x in data["users"] if x["id"] == uid), None)
     return u["email"] if u else "?"
 
@@ -20,6 +21,7 @@ def _efektif(data, p):
 
 
 def _giliran(data, g, rnd, total):
+    """Fungsi internal untuk mendukung giliran."""
     if total and rnd > total:
         return "Semua putaran selesai"
     if g.get("turn_mode") == "urutan_tetap":
@@ -86,5 +88,5 @@ def build(user, gid, today_=None):
 
 
 def fingerprint(d):
-    """Sidik isi dasbor, dipakai mode pantau untuk mendeteksi perubahan (TC58)."""
+    """Sidik isi dasbor, dipakai mode pantau untuk mendeteksi perubahan ()."""
     return hashlib.sha1(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()

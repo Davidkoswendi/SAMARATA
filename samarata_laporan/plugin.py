@@ -17,7 +17,6 @@ def group_menu(user, group):
         ("Dasbor Kelompok", ui.menu_dasbor),
         ("Riwayat Transaksi Lengkap (filter)", ui.menu_riwayat),
         ("Log Aktivitas", ui.menu_log),
-        ("Laporan dan Ekspor PDF/Excel", ui.menu_laporan),
         "Notifikasi Saya" + (f" ({baru} baru)" if baru else ""),
     ]
     items[-1] = (items[-1], ui.menu_notifikasi)

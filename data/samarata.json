@@ -1102,11 +1102,47 @@
       "old": null,
       "new": null,
       "time": "2026-12-12 17:06:44"
+    },
+    {
+      "id": 76,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 17:16:37"
+    },
+    {
+      "id": 77,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 17:24:40"
+    },
+    {
+      "id": 78,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 17:31:25"
+    },
+    {
+      "id": 79,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 17:35:36"
     }
   ],
   "counters": {
     "users": 6,
-    "logs": 75,
+    "logs": 79,
     "groups": 8,
     "members": 10,
     "invitations": 5,

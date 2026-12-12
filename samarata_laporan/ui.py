@@ -1,5 +1,4 @@
 """Menu terminal: notifikasi, pengingat, dasbor, riwayat, log, laporan."""
-import time
 
 from samarata import groups
 from samarata.rules import format_rupiah
@@ -68,13 +67,6 @@ def menu_pengingat(user, group):
 
 
 # ---------- dasbor ----------
-def _grafik(d, lebar=30):
-    for label, v in d["chart"]:
-        n = round(v * lebar / d["chart_total"])
-        nilai = format_rupiah(v) if d["chart_unit"] == "rupiah" else str(v)
-        print(f"  {label:<20}| {'#' * n:<{lebar}} {nilai}")
-
-
 def cetak_dasbor(d):
     garis()
     print(f"DASBOR - {d['group']} ({d['type']})")
@@ -95,26 +87,6 @@ def cetak_dasbor(d):
         print(f"Anggota belum bayar  : {d['belum_bayar']} (terlambat: {d['terlambat']})")
         print(f"Menunggu verifikasi  : {d['menunggu']}")
         print(f"Giliran berikutnya   : {d['next_turn']}")
-    print("Grafik:")
-    _grafik(d)
-
-
-def _pantau(user, gid, jeda=2.0):
-    """TC58: dasbor digambar ulang otomatis saat data berubah."""
-    print("Mode pantau aktif. Tekan Ctrl+C untuk berhenti.")
-    terakhir = None
-    try:
-        while True:
-            d = dashboard.build(user, gid)
-            sidik = dashboard.fingerprint(d)
-            if sidik != terakhir:
-                if terakhir is not None:
-                    print(f"\n>> Data berubah, dasbor diperbarui {time.strftime('%H:%M:%S')}")
-                cetak_dasbor(d)
-                terakhir = sidik
-            time.sleep(jeda)
-    except KeyboardInterrupt:
-        print("\nMode pantau dihentikan.")
 
 
 def menu_dasbor(user, group):
@@ -126,12 +98,9 @@ def menu_dasbor(user, group):
             return
         cetak_dasbor(d)
         print("\n1. Segarkan")
-        print("2. Pantau otomatis (real-time)")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
-        if pil == "2":
-            _pantau(user, gid)
-        elif pil == "0":
+        if pil == "0":
             return
         elif pil != "1":
             print("Pilihan tidak dikenal.")

@@ -263,19 +263,13 @@ class TestUndian(unittest.TestCase):
         self.assertIn("tidak dapat diubah", pesan)
 
     # ================= TC44 =================
-    def test_tc44_animasi(self):
+    def test_tc44_tampilan_biasa(self):
         names = ["a", "b", "c"]
-        frames = draws.animation_frames(names, "c", steps=10)
-        self.assertEqual(len(frames), 11)
-        self.assertEqual(frames[-1], "c")
-        self.assertTrue(set(frames[:-1]) <= set(names))
-        ok, _, d = draws.run_draw(self.rina, self.gid, animated=True)
+        ok, _, d = draws.run_draw(self.rina, self.gid)
         self.assertTrue(ok)
-        self.assertEqual(d["display"], "animasi")
+        self.assertEqual(d["display"], "biasa")
         hasil = draws.list_draws(self.budi, self.gid)[0]
-        self.assertEqual(draws.animation_frames(
-            hasil["participant_emails"], hasil["winner_email"])[-1],
-            hasil["winner_email"])
+        self.assertIn(hasil["winner_email"], hasil["participant_emails"])
 
     # ================= TC45 =================
     def test_tc45_tukar_disetujui(self):

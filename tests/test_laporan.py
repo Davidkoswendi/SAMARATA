@@ -95,41 +95,6 @@ class TestLaporan(unittest.TestCase):
                 "created_at": db.now()})
         db.save(data)
 
-    # ================= TC50 - TC52 =================
-    def test_tc50_pengingat_h3_h1_h0(self):
-        hasil = {}
-        for d in (1, 2, 3, 4, 5):
-            hasil[d] = len(notify.run_reminders(date(2026, 12, d)))
-        self.assertEqual(hasil, {1: 0, 2: 4, 3: 0, 4: 4, 5: 4})
-        pesan = self.notif(self.budi, notify.K_PRA)
-        self.assertEqual(len(pesan), 3)
-        self.assertTrue(all("jatuh tempo" in p["message"] for p in pesan))
-        self.assertEqual(len(notify.run_reminders(date(2026, 12, 5))), 0)  # tidak dobel
-
-    def test_tc51_pengingat_tunggakan_sesuai_interval(self):
-        self.assertTrue(notify.set_overdue_interval(self.rina, self.gid, "2")[0])
-        hasil = {}
-        for d in (6, 7, 8, 9, 10):
-            hasil[d] = len(notify.run_reminders(date(2026, 12, d)))
-        self.assertEqual(hasil, {6: 4, 7: 0, 8: 4, 9: 0, 10: 4})
-        self.assertEqual(len(self.notif(self.budi, notify.K_TUNGGAKAN)), 3)
-
-    def test_tc51_interval_valid_dan_hanya_ketua(self):
-        self.assertFalse(notify.set_overdue_interval(self.budi, self.gid, "2")[0])
-        self.assertIn("AKSES_DITOLAK", [l["action"] for l in db.load()["logs"]])
-        for buruk in ("0", "31", "abc", ""):
-            self.assertFalse(notify.set_overdue_interval(self.rina, self.gid, buruk)[0])
-        self.assertEqual(notify.get_interval(self.siti, self.gid), notify.DEFAULT_INTERVAL)
-        self.assertIsNone(notify.get_interval(self.eko, self.gid))
-
-    def test_tc52_lunas_dan_menunggu_tidak_diingatkan(self):
-        self.lunas(self.budi)
-        self.konfirmasi(self.siti)  # menunggu verifikasi
-        self.assertEqual(len(notify.run_reminders(date(2026, 12, 4))), 2)
-        self.assertEqual(self.notif(self.budi, notify.K_PRA), [])
-        self.assertEqual(self.notif(self.siti, notify.K_PRA), [])
-        self.assertEqual(len(self.notif(self.dewi, notify.K_PRA)), 1)
-
     # ================= TC53 - TC55 =================
     def test_tc53_pembayaran_masuk_ke_bendahara(self):
         self.konfirmasi(self.budi)
@@ -185,7 +150,7 @@ class TestLaporan(unittest.TestCase):
     def test_whatsapp_gagal_dicoba_ulang_lalu_dalam_aplikasi(self):
         data = db.load()
         with mock.patch.object(notify, "whatsapp_send", return_value=False) as m:
-            n = notify.deliver(data, self.budi["id"], self.gid, notify.K_PRA, "tes", "k1")
+            n = notify.deliver(data, self.budi["id"], self.gid, notify.K_MASUK, "tes", "k1")
         db.save(data)
         self.assertEqual(m.call_count, 3)
         self.assertEqual(n["status"], "gagal")
@@ -195,7 +160,7 @@ class TestLaporan(unittest.TestCase):
     def test_whatsapp_berhasil_percobaan_kedua(self):
         data = db.load()
         with mock.patch.object(notify, "whatsapp_send", side_effect=[False, True]):
-            n = notify.deliver(data, self.budi["id"], self.gid, notify.K_PRA, "tes", "k2")
+            n = notify.deliver(data, self.budi["id"], self.gid, notify.K_MASUK, "tes", "k2")
         self.assertEqual((n["status"], n["attempts"], n["in_app"]), ("terkirim", 2, False))
 
     def test_kunci_sama_tidak_dikirim_dua_kali(self):

@@ -42,30 +42,6 @@ def menu_notifikasi(user, group):
     notify.mark_all_read(user)
 
 
-def menu_pengingat(user, group):
-    gid = group["id"]
-    while True:
-        garis()
-        print(f"PENGINGAT PEMBAYARAN - {group['name']}")
-        print("Otomatis: H-3, H-1, dan hari H jatuh tempo, via WhatsApp (simulasi)")
-        print(f"Pengingat tunggakan: setiap {notify.get_interval(user, gid)} hari")
-        print("1. Ubah interval pengingat tunggakan")
-        print("2. Jalankan pengingat sekarang (simulasi penjadwal)")
-        print("0. Kembali")
-        pil = input("Pilih menu: ").strip()
-        if pil == "1":
-            tampil(*notify.set_overdue_interval(user, gid, input("Interval (hari, 1-30): ")))
-        elif pil == "2":
-            baru = notify.run_reminders()
-            print(f"{len(baru)} pengingat dikirim.")
-            for n in baru:
-                print(f"- ke {n['to_phone']} [{n['status']}]: {n['message']}")
-        elif pil == "0":
-            return
-        else:
-            print("Pilihan tidak dikenal.")
-
-
 # ---------- dasbor ----------
 def cetak_dasbor(d):
     garis()

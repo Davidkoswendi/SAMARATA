@@ -1,6 +1,4 @@
 """Menu terminal untuk undian, giliran, pertukaran, dan lelang."""
-import time
-
 from samarata import groups
 from samarata.rules import format_rupiah
 
@@ -50,13 +48,6 @@ def cetak_overview(o):
         print("Belum bernomor   : " + ", ".join(o["tanpa_nomor"]))
 
 
-def _animasi(names, winner):
-    for i, f in enumerate(draws.animation_frames(names, winner, steps=25)):
-        print("\r  >> " + f.ljust(40), end="", flush=True)
-        time.sleep(0.05 + i * 0.006)
-    print()
-
-
 def menu_jalankan_undian(user, group):
     gid = group["id"]
     o = draws.overview(user, gid)
@@ -69,14 +60,10 @@ def menu_jalankan_undian(user, group):
     if input("Mulai undian? (y/n): ").strip().lower() != "y":
         print("Dibatalkan.")
         return
-    animasi = input("Tampilkan animasi? (y/n): ").strip().lower() == "y"
-    ok, pesan, rec = draws.run_draw(user, gid, animated=animasi)
+    ok, pesan, rec = draws.run_draw(user, gid)
     if not ok:
         tampil(False, pesan)
         return
-    if animasi:
-        hasil = draws.list_draws(user, gid)[-1]
-        _animasi(hasil["participant_emails"], hasil["winner_email"])
     tampil(True, pesan)
 
 

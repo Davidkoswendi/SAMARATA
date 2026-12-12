@@ -2,7 +2,6 @@
 TC38-TC40, TC43, TC44)."""
 import hashlib
 import json
-import random
 import secrets
 
 from samarata import db
@@ -81,8 +80,8 @@ def set_mode(user, gid, mode, ordered_ids=None):
 
 
 # ---------- undian ----------
-def run_draw(user, gid, animated=False):
-    """TC38, TC39, TC44. Mengembalikan (ok, pesan, rekaman)."""
+def run_draw(user, gid):
+    """TC38 dan TC39. Mengembalikan (ok, pesan, rekaman)."""
     data = db.load()
     err = c.check_ketua(data, user, gid, "menjalankan undian")
     if err:
@@ -110,7 +109,7 @@ def run_draw(user, gid, animated=False):
     rec = {
         "id": db.next_id(data, "draws"), "group_id": gid, "round_no": rnd,
         "winner_id": secrets.choice(peserta), "participants": peserta,
-        "display": "animasi" if animated else "biasa",
+        "display": "biasa",
         "by": user["id"], "time": db.now(),
     }
     rec["digest"] = _digest(rec)
@@ -164,16 +163,6 @@ def change_draw(user, gid, draw_id, *_):
 def delete_draw(user, gid, draw_id):
     """TC40. Selalu ditolak."""
     return _tolak_ubah(user, gid, draw_id, "menghapus")
-
-
-def animation_frames(names, winner, steps=20, rng=None):
-    """TC44. Urutan nama untuk animasi; bingkai terakhir selalu pemenang."""
-    if not names:
-        return [winner]
-    rng = rng or random.Random()
-    frames = [rng.choice(names) for _ in range(max(steps, 0))]
-    frames.append(winner)
-    return frames
 
 
 # ---------- ikhtisar giliran ----------

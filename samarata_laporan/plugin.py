@@ -20,6 +20,4 @@ def group_menu(user, group):
         "Notifikasi Saya" + (f" ({baru} baru)" if baru else ""),
     ]
     items[-1] = (items[-1], ui.menu_notifikasi)
-    if groups.get_role(user["id"], group["id"]) == groups.ROLE_KETUA:
-        items.append(("Pengingat Pembayaran (ketua)", ui.menu_pengingat))
     return items

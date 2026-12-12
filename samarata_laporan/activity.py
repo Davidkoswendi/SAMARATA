@@ -27,7 +27,6 @@ LABEL = {
     "ATUR_MODE_GILIRAN": "Mengubah mode giliran",
     "TUKAR_GILIRAN": "Pertukaran giliran", "BUKA_LELANG": "Membuka lelang",
     "TAWAR_LELANG": "Penawaran lelang", "LELANG_DITETAPKAN": "Hasil lelang ditetapkan",
-    "ATUR_INTERVAL_PENGINGAT": "Mengubah interval pengingat",
     "EKSPOR_LAPORAN": "Mengekspor laporan", "AKSES_DITOLAK": "Akses ditolak",
 }
 

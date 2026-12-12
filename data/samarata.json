@@ -340,6 +340,19 @@
       "by": 2,
       "time": "2026-12-04 20:44:38",
       "digest": "0a134319af9dabc82057dc0c9938ddc42a954a935cbe2e32bda1c60d2fac4f5d"
+    },
+    {
+      "id": 2,
+      "group_id": 4,
+      "round_no": 2,
+      "winner_id": 4,
+      "participants": [
+        4
+      ],
+      "display": "biasa",
+      "by": 4,
+      "time": "2026-12-12 17:43:18",
+      "digest": "c7d775452a34c790563a90ba0d9646c963652f43d58fc2b78e00cd964f23b941"
     }
   ],
   "swaps": [],
@@ -1138,15 +1151,33 @@
       "old": null,
       "new": null,
       "time": "2026-12-12 17:35:36"
+    },
+    {
+      "id": 80,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 17:42:25"
+    },
+    {
+      "id": 81,
+      "actor_id": 4,
+      "action": "UNDIAN",
+      "detail": "Undian putaran 2 kelompok '1': 1 peserta, pemenang rina@gmail.com",
+      "old": null,
+      "new": "rina@gmail.com",
+      "time": "2026-12-12 17:43:18"
     }
   ],
   "counters": {
     "users": 6,
-    "logs": 79,
+    "logs": 81,
     "groups": 8,
     "members": 10,
     "invitations": 5,
-    "draws": 1,
+    "draws": 2,
     "notifications": 5,
     "payments": 1
   }

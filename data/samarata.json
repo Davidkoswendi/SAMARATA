@@ -251,6 +251,13 @@
       "user_id": 4,
       "role": "ketua",
       "joined_at": "2026-12-12 10:32:29"
+    },
+    {
+      "id": 11,
+      "group_id": 4,
+      "user_id": 5,
+      "role": "anggota",
+      "joined_at": "2026-12-12 18:38:44"
     }
   ],
   "invitations": [
@@ -466,9 +473,41 @@
       "status": "terkirim",
       "attempts": 1,
       "in_app": false,
-      "read": false,
+      "read": true,
       "sent_on": null,
       "created_at": "2026-12-12 18:06:51"
+    },
+    {
+      "id": 8,
+      "user_id": 5,
+      "to_phone": "08112225439",
+      "group_id": 4,
+      "kind": "undian_selesai",
+      "key": "undian:2",
+      "channel": "whatsapp (simulasi)",
+      "message": "Undian putaran 2 '1' selesai. Pemenang: rina@gmail.com. Giliran berikutnya: rina@gmail.com menerima dana putaran 2.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-12 18:38:57"
+    },
+    {
+      "id": 9,
+      "user_id": 5,
+      "to_phone": "08112225439",
+      "group_id": 4,
+      "kind": "dana_diserahkan",
+      "key": "serah:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Dana putaran 2 '1' diserahkan kepada rina@gmail.com (bersih Rp3). Giliran berikutnya ditentukan lewat undian putaran 3.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-12 18:38:57"
     }
   ],
   "objections": [],
@@ -1237,16 +1276,52 @@
       "old": null,
       "new": null,
       "time": "2026-12-12 18:06:23"
+    },
+    {
+      "id": 86,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 18:30:40"
+    },
+    {
+      "id": 87,
+      "actor_id": 4,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 18:36:50"
+    },
+    {
+      "id": 88,
+      "actor_id": 5,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 18:38:16"
+    },
+    {
+      "id": 89,
+      "actor_id": 5,
+      "action": "GABUNG_KELOMPOK",
+      "detail": "Bergabung ke '1' lewat code",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 18:38:44"
     }
   ],
   "counters": {
     "users": 6,
-    "logs": 85,
+    "logs": 89,
     "groups": 8,
-    "members": 10,
+    "members": 11,
     "invitations": 5,
     "draws": 2,
-    "notifications": 7,
+    "notifications": 9,
     "payments": 1,
     "handovers": 1
   },

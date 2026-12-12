@@ -131,31 +131,6 @@ def menu_penyerahan(user, group):
     tampil(ok, pesan)
 
 
-def menu_atur_mode(user, group):
-    gid = group["id"]
-    garis()
-    print("ATUR MODE GILIRAN")
-    print("1. Undian Acak")
-    print("2. Urutan Tetap")
-    pil = input("Pilih mode: ").strip()
-    if pil == "1":
-        tampil(*draws.set_mode(user, gid, c.MODE_UNDIAN))
-    elif pil == "2":
-        rows = draws.members(user, gid) or []
-        for i, r in enumerate(rows, 1):
-            print(f"{i}. {r['email']}")
-        teks = input("Urutan penerima (nomor dipisah koma, contoh 2,1,3): ")
-        try:
-            ids = [rows[int(x) - 1]["user_id"] for x in teks.split(",")
-                   if x.strip()]
-        except (ValueError, IndexError):
-            print("Urutan tidak valid.")
-            return
-        tampil(*draws.set_mode(user, gid, c.MODE_TETAP, ids))
-    else:
-        print("Pilihan tidak dikenal.")
-
-
 def menu_giliran(user, group):
     gid = group["id"]
     while True:
@@ -171,8 +146,7 @@ def menu_giliran(user, group):
         print("2. Riwayat Penerima Dana")
         if ketua:  # TC49: anggota biasa tidak melihat menu ini
             print("3. Jalankan Undian")
-            print("4. Atur Mode Giliran")
-            print("5. Catat Penyerahan Dana")
+            print("4. Catat Penyerahan Dana")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1":
@@ -182,8 +156,6 @@ def menu_giliran(user, group):
         elif pil == "3" and ketua:
             menu_jalankan_undian(user, group)
         elif pil == "4" and ketua:
-            menu_atur_mode(user, group)
-        elif pil == "5" and ketua:
             menu_penyerahan(user, group)
         elif pil == "0":
             return

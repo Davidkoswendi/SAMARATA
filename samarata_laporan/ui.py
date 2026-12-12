@@ -128,39 +128,3 @@ def menu_log(user, group):
     for r in rows:
         ubah = f" ({r['old']} -> {r['new']})" if r["old"] or r["new"] else ""
         print(f"{r['time']} | {r['actor']} | {r['label']} | {r['detail']}{ubah}")
-
-
-# ---------- laporan ----------
-def cetak_laporan(rep):
-    garis()
-    print(rep["title"].upper())
-    for k, v in rep["info"]:
-        print(f"{k:<34}: {v}")
-    for t in rep["tables"]:
-        print(f"\n{t['title']}")
-        print("  " + " | ".join(t["columns"]))
-        if not t["rows"]:
-            print("  (belum ada data)")
-        for r in t["rows"]:
-            print("  " + " | ".join(str(c) for c in r))
-
-
-def menu_laporan(user, group):
-    gid = group["id"]
-    while True:
-        rep = report.build_report(user, gid)
-        if rep is None:
-            print("Anda bukan anggota kelompok ini.")
-            return
-        cetak_laporan(rep)
-        print("\n1. Ekspor PDF")
-        print("2. Ekspor Excel")
-        print("0. Kembali")
-        pil = input("Pilih menu: ").strip()
-        if pil in ("1", "2"):
-            ok, pesan, _ = report.export_report(user, gid, "pdf" if pil == "1" else "excel")
-            tampil(ok, pesan)
-        elif pil == "0":
-            return
-        else:
-            print("Pilihan tidak dikenal.")

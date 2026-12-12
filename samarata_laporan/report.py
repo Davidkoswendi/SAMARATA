@@ -1,13 +1,10 @@
-"""Laporan kelompok yang sama untuk semua anggota, dan ekspor
-(SKPL 3.1.5d-e, TC62-TC64)."""
-import re
-from pathlib import Path
+"""Laporan kelompok yang sama untuk semua anggota (SKPL 3.1.5d, TC62)."""
 
 from samarata import db, rules
-from samarata.groups import ROLE_KETUA, _group, _member
+from samarata.groups import _group, _member
 from samarata_iuran import payments as pay
 
-from . import dashboard, exporter, history
+from . import dashboard, history
 
 
 def build_report(user, gid):
@@ -65,38 +62,3 @@ def build_report(user, gid):
     return {"title": f"Laporan Kelompok {g['name']}", "info": info, "tables": tables}
 
 
-def export_report(user, gid, fmt, folder=None):
-    """TC63 (pdf) dan TC64 (excel). Hanya ketua atau bendahara.
-    Mengembalikan (ok, pesan, path)."""
-    data = db.load()
-    g = _group(data, gid)
-    m = _member(data, gid, user["id"]) if g else None
-    if g is None or m is None:
-        return False, "Anda bukan anggota kelompok ini.", None
-    if m["role"] != ROLE_KETUA and not pay.is_treasurer(data, user["id"], gid):
-        db.add_log(data, user["id"], "AKSES_DITOLAK",
-                   f"Mencoba mengekspor laporan di kelompok #{gid}")
-        db.save(data)
-        return False, "Akses ditolak: hanya ketua atau bendahara yang dapat mengekspor laporan.", None
-    jenis = {"pdf": "pdf", "excel": "xlsx", "xlsx": "xlsx"}.get(str(fmt).strip().lower())
-    if jenis is None:
-        return False, "Format tidak tersedia. Pilih PDF atau Excel.", None
-
-    tgl = pay.today()
-    slug = re.sub(r"[^a-z0-9]+", "-", g["name"].lower()).strip("-") or "kelompok"
-    folder = Path(folder) if folder else db.get_path().parent / "laporan"
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"laporan-{slug}-{tgl:%Y%m%d}.{jenis}"
-    rep = build_report(user, gid)
-    try:
-        if jenis == "pdf":
-            exporter.export_pdf(rep, path, tgl.isoformat())
-        else:
-            exporter.export_excel(rep, path, tgl.isoformat())
-    except ImportError:
-        return False, exporter.PESAN_LIB, None
-    data = db.load()
-    db.add_log(data, user["id"], "EKSPOR_LAPORAN",
-               f"Ekspor {jenis.upper()} laporan kelompok '{g['name']}'", new=path.name)
-    db.save(data)
-    return True, f"Laporan {jenis.upper()} tersimpan di: {path}", str(path)

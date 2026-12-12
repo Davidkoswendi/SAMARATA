@@ -292,39 +292,6 @@ class TestLaporan(unittest.TestCase):
         self.assertIn("Riwayat Transaksi", [t["title"] for t in a["tables"]])
         self.assertIsNone(report.build_report(self.eko, self.gid))
 
-    def test_ekspor_hanya_ketua_atau_bendahara(self):
-        ok, pesan, _ = report.export_report(self.budi, self.gid, "pdf", folder=self.tmp.name)
-        self.assertFalse(ok)
-        self.assertIn("ketua", pesan)
-        self.assertIn("AKSES_DITOLAK", [l["action"] for l in db.load()["logs"]])
-        self.assertFalse(report.export_report(self.rina, self.gid, "doc", folder=self.tmp.name)[0])
-        self.assertFalse(report.export_report(self.eko, self.gid, "pdf", folder=self.tmp.name)[0])
-
-    @unittest.skipUnless(ADA_LIB, "reportlab/openpyxl belum terpasang")
-    def test_tc63_ekspor_pdf(self):
-        self.lunas(self.budi)
-        ok, _, path = report.export_report(self.rina, self.gid, "pdf", folder=self.tmp.name)
-        self.assertTrue(ok)
-        with open(path, "rb") as f:
-            self.assertEqual(f.read(5), b"%PDF-")
-        self.assertIn("EKSPOR_LAPORAN", [l["action"] for l in db.load()["logs"]])
-
-    @unittest.skipUnless(ADA_LIB, "reportlab/openpyxl belum terpasang")
-    def test_tc64_ekspor_excel_sesuai_laporan(self):
-        self.lunas(self.budi)
-        ok, _, path = report.export_report(self.rina, self.gid, "excel", folder=self.tmp.name)
-        self.assertTrue(ok)
-        rep = report.build_report(self.rina, self.gid)
-        wb = openpyxl.load_workbook(path)
-        self.assertEqual(wb.sheetnames[0], "Ringkasan")
-        self.assertIn("Arisan Keluarga", wb["Ringkasan"]["A1"].value)
-        for t in rep["tables"]:
-            ws = wb[t["title"]]
-            self.assertEqual(ws.max_row - 1, len(t["rows"]))
-            self.assertEqual([c.value for c in ws[1]], t["columns"])
-        status = wb["Status Pembayaran Anggota"]
-        isi = {r[0].value: r[2].value for r in status.iter_rows(min_row=2)}
-        self.assertEqual(isi["budi@email.com"], "lunas")
 
 
 if __name__ == "__main__":

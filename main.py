@@ -82,45 +82,6 @@ def _tanya(label, lama=None, teks=None):
     return str(lama) if lama is not None else ""
 
 
-def menu_atur_lengkap(user, group, baru=False):
-    """Isi/ubah aturan. baru=True: dipanggil tepat setelah kelompok dibuat."""
-    gid = group["id"]
-    while True:
-        a = rules.get_rules(user, gid) or {}
-        ada = bool(a.get("diatur"))
-        garis()
-        print("ISI ATURAN KELOMPOK" if baru else "ATUR ATURAN KELOMPOK")
-        if ada:
-            print("(Kosongkan lalu Enter untuk memakai nilai saat ini)")
-
-        iuran = _tanya("Nominal iuran (contoh Rp100.000)",
-                       a.get("iuran") if ada else None,
-                       rules.format_rupiah(a["iuran"]) if ada else None)
-        lama_periode = a.get("period") if ada else None
-        pp = input("Periode (Mingguan/Bulanan)"
-                   + (f" [{lama_periode}]" if lama_periode else "") + ": ").strip()
-        periode = pp if pp else (lama_periode or "")
-        tanggal = _tanya("Tanggal jatuh tempo (1-31)",
-                         a.get("due_day") if ada else None,
-                         a.get("due_day") if ada else None)
-        putaran = _tanya("Jumlah putaran",
-                         a.get("rounds") if ada else None,
-                         a.get("rounds") if ada else None)
-
-        ok, pesan, hasil = rules.set_rules(user, gid, iuran,
-                                           rules.FEE_NOMINAL, "Rp0",
-                                           periode, tanggal, putaran)
-        tampil(ok, pesan)
-        if ok:
-            garis()
-            cetak_aturan(hasil)
-            return
-        if input("Coba isi ulang? (y/n): ").strip().lower() != "y":
-            if baru:
-                print("Aturan bisa diatur nanti: Buka Kelompok > Aturan Kelompok.")
-            return
-
-
 def menu_aturan(user, group):
     """Menangani menu aturan."""
     gid = group["id"]
@@ -130,13 +91,10 @@ def menu_aturan(user, group):
         print(f"ATURAN KELOMPOK - {group['name']}")
         cetak_aturan(rules.get_rules(user, gid))
         if ketua:
-            print("\n1. Atur Aturan Lengkap")
-            print("2. Tandai Putaran Selesai (simulasi)")
+            print("\n1. Tandai Putaran Selesai (simulasi)")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1" and ketua:
-            menu_atur_lengkap(user, group)
-        elif pil == "2" and ketua:
             ok, pesan = rules.complete_round(user, gid)
             tampil(ok, pesan)
         elif pil == "0":
@@ -232,8 +190,7 @@ def menu_buat_kelompok(user):
     nama = input("Nama kelompok       : ").strip()
     ok, pesan, group = groups.create_group(user, nama, tipe)
     tampil(ok, pesan)
-    if ok:
-        menu_atur_lengkap(user, group, baru=True)  # langsung isi aturan
+    return
 
 
 def menu_gabung(user):
@@ -277,23 +234,32 @@ def menu_kelompok(user, group):
         print(f"KELOMPOK: {group['name']} ({group['type']})")
         print(f"Peran Anda: {peran}")
         print("1. Lihat Anggota")
-        if groups.can_invite(user, group["id"]):  # : hanya ketua
-            print("2. Undang Anggota")
-        print("3. Aturan Kelompok")
-        tambahan = plugins.group_items(PLUGINS, user, group)  # menu dari repo lain
-        for i, (label, _) in enumerate(tambahan, 4):
-            print(f"{i}. {label}")
+        nomor = {"lihat": 1, "undang": None, "aturan": None}
+        berikut = 2
+        if groups.can_invite(user, group["id"]):
+            nomor["undang"] = berikut
+            print(f"{berikut}. Undang Anggota")
+            berikut += 1
+        nomor["aturan"] = berikut
+        print(f"{berikut}. Aturan Kelompok")
+        berikut += 1
+        tambahan = plugins.group_items(PLUGINS, user, group)
+        nomor_plugin = {}
+        for label, fungsi in tambahan:
+            nomor_plugin[str(berikut)] = (label, fungsi)
+            print(f"{berikut}. {label}")
+            berikut += 1
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1":
             for m in groups.list_members(user, group["id"]):
                 print(f"- {m['email']} ({m['phone']}) - {m['role']}")
-        elif pil == "2" and groups.can_invite(user, group["id"]):
+        elif pil == str(nomor["undang"]) and groups.can_invite(user, group["id"]):
             menu_undang(user, group)
-        elif pil == "3":
+        elif pil == str(nomor["aturan"]):
             menu_aturan(user, group)
-        elif pil.isdigit() and 4 <= int(pil) < 4 + len(tambahan):
-            tambahan[int(pil) - 4][1](user, group)
+        elif pil in nomor_plugin:
+            nomor_plugin[pil][1](user, group)
         elif pil == "0":
             return
         else:

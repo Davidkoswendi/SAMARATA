@@ -115,23 +115,32 @@ def menu_tabungan(user, group):
                   f"{r['kind']} {tanda}{r['amount_text']}")
         bendahara = pay.can_verify(user, gid)
         ketua = groups.get_role(user["id"], gid) == groups.ROLE_KETUA
+        nomor = {}
+        berikut = 1
         if bendahara:
-            print("\n1. Catat Setoran")
-            print("2. Catat Penarikan")
+            nomor["setoran"] = berikut
+            print(f"\n{berikut}. Catat Setoran")
+            berikut += 1
+            nomor["penarikan"] = berikut
+            print(f"{berikut}. Catat Penarikan")
+            berikut += 1
         if ketua:
-            print("3. Atur Target Dana")
+            nomor["target"] = berikut
+            print(f"{berikut}. Atur Target Dana")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
-        if pil in ("1", "2") and bendahara:
+        if bendahara and pil in (str(nomor["setoran"]), str(nomor["penarikan"])):
             uid = _pilih_anggota(user, gid)
             if uid is None:
                 continue
             nominal = input("Nominal (contoh Rp500.000)            : ")
             tanggal = input("Tanggal (contoh 4 Desember 2026)      : ")
-            fn = savings.deposit if pil == "1" else savings.withdraw
+            fn = (savings.deposit
+                  if pil == str(nomor["setoran"])
+                  else savings.withdraw)
             ok, pesan, _ = fn(user, gid, uid, nominal, tanggal)
             tampil(ok, pesan)
-        elif pil == "3" and ketua:
+        elif ketua and pil == str(nomor["target"]):
             ok, pesan = savings.set_target(user, gid, input("Target dana (contoh Rp5.000.000): "))
             tampil(ok, pesan)
         elif pil == "0":

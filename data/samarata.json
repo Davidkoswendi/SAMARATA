@@ -1,8 +1,88 @@
 {
-  "users": [],
-  "groups": [],
-  "members": [],
-  "invitations": [],
+  "users": [
+    {
+      "id": 1,
+      "phone": "08112205439",
+      "email": "sinta26@gmail.com",
+      "password_hash": "52126088c9bcd9b72d74021d7afc5d70$b38e7996f75dc6e19b10d72321e1075f7c8b530354dc1d24efb99c3b638be2da",
+      "created_at": "2026-12-12 21:29:05"
+    },
+    {
+      "id": 2,
+      "phone": "082114479342",
+      "email": "davidk@gmail.com",
+      "password_hash": "b1ca0a3b2e01615c37253f94da82dae6$3372fcb9f0e17922af336e07dddb70f660f7e3a4fd5b705e6ce6458b2c6cb45e",
+      "created_at": "2026-12-12 22:01:27"
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "Arisan gacor",
+      "type": "Arisan",
+      "mode": "arisan",
+      "owner_id": 1,
+      "created_at": "2026-12-12 21:57:16",
+      "rules": {
+        "iuran": 100000,
+        "period": "Bulanan",
+        "due_day": 20,
+        "rounds": 5
+      },
+      "turn_order": [],
+      "turn_mode": "undian"
+    },
+    {
+      "id": 2,
+      "name": "Tabungan haji",
+      "type": "Tabungan",
+      "mode": "tabungan",
+      "owner_id": 2,
+      "created_at": "2026-12-12 22:02:18",
+      "target": 50000000,
+      "rules": {
+        "iuran": 6,
+        "period": "Bulanan",
+        "due_day": 1,
+        "rounds": 1
+      }
+    }
+  ],
+  "members": [
+    {
+      "id": 1,
+      "group_id": 1,
+      "user_id": 1,
+      "role": "ketua",
+      "joined_at": "2026-12-12 21:57:16"
+    },
+    {
+      "id": 2,
+      "group_id": 2,
+      "user_id": 2,
+      "role": "ketua",
+      "joined_at": "2026-12-12 22:02:18"
+    },
+    {
+      "id": 3,
+      "group_id": 2,
+      "user_id": 1,
+      "role": "anggota",
+      "joined_at": "2026-12-12 22:07:08"
+    }
+  ],
+  "invitations": [
+    {
+      "id": 1,
+      "group_id": 2,
+      "kind": "code",
+      "code": "X5H9GH",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 2,
+      "created_at": "2026-12-12 22:03:00"
+    }
+  ],
   "payments": [],
   "savings": [],
   "draws": [],
@@ -10,7 +90,212 @@
   "auctions": [],
   "notifications": [],
   "objections": [],
-  "logs": [],
+  "logs": [
+    {
+      "id": 1,
+      "actor_id": 1,
+      "action": "REGISTER",
+      "detail": "Akun baru: sinta26@gmail.com",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 21:29:05"
+    },
+    {
+      "id": 2,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 21:32:24"
+    },
+    {
+      "id": 3,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 21:43:44"
+    },
+    {
+      "id": 4,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 21:46:52"
+    },
+    {
+      "id": 5,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 21:49:27"
+    },
+    {
+      "id": 6,
+      "actor_id": 1,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok 'Arisan gacor' (Arisan)",
+      "old": null,
+      "new": "Arisan gacor",
+      "time": "2026-12-12 21:57:16"
+    },
+    {
+      "id": 7,
+      "actor_id": 1,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Nominal iuran kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "Rp100.000",
+      "time": "2026-12-12 21:57:16"
+    },
+    {
+      "id": 8,
+      "actor_id": 1,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Periode kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "Bulanan",
+      "time": "2026-12-12 21:57:16"
+    },
+    {
+      "id": 9,
+      "actor_id": 1,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Tanggal jatuh tempo kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "20",
+      "time": "2026-12-12 21:57:16"
+    },
+    {
+      "id": 10,
+      "actor_id": 1,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Jumlah putaran kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "5",
+      "time": "2026-12-12 21:57:16"
+    },
+    {
+      "id": 11,
+      "actor_id": 1,
+      "action": "ATUR_MODE_GILIRAN",
+      "detail": "Mode giliran kelompok 'Arisan gacor'",
+      "old": "Undian Acak",
+      "new": "Undian Acak",
+      "time": "2026-12-12 21:57:16"
+    },
+    {
+      "id": 12,
+      "actor_id": 2,
+      "action": "REGISTER",
+      "detail": "Akun baru: davidk@gmail.com",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:01:27"
+    },
+    {
+      "id": 13,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:01:48"
+    },
+    {
+      "id": 14,
+      "actor_id": 2,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok 'Tabungan haji' (Tabungan)",
+      "old": null,
+      "new": "Tabungan haji",
+      "time": "2026-12-12 22:02:18"
+    },
+    {
+      "id": 15,
+      "actor_id": 2,
+      "action": "ATUR_TARGET",
+      "detail": "Target dana 'Tabungan haji'",
+      "old": null,
+      "new": "Rp50.000.000",
+      "time": "2026-12-12 22:02:18"
+    },
+    {
+      "id": 16,
+      "actor_id": 2,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Nominal iuran kelompok 'Tabungan haji'",
+      "old": null,
+      "new": "Rp6",
+      "time": "2026-12-12 22:02:18"
+    },
+    {
+      "id": 17,
+      "actor_id": 2,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Periode kelompok 'Tabungan haji'",
+      "old": null,
+      "new": "Bulanan",
+      "time": "2026-12-12 22:02:18"
+    },
+    {
+      "id": 18,
+      "actor_id": 2,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Tanggal jatuh tempo kelompok 'Tabungan haji'",
+      "old": null,
+      "new": "1",
+      "time": "2026-12-12 22:02:18"
+    },
+    {
+      "id": 19,
+      "actor_id": 2,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Jumlah putaran kelompok 'Tabungan haji'",
+      "old": null,
+      "new": "1",
+      "time": "2026-12-12 22:02:18"
+    },
+    {
+      "id": 20,
+      "actor_id": 2,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Kode undangan untuk kelompok #2",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:03:00"
+    },
+    {
+      "id": 21,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:06:26"
+    },
+    {
+      "id": 22,
+      "actor_id": 1,
+      "action": "GABUNG_KELOMPOK",
+      "detail": "Bergabung ke 'Tabungan haji' lewat code",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 22:07:08"
+    }
+  ],
   "handovers": [],
-  "counters": {}
+  "counters": {
+    "users": 2,
+    "logs": 22,
+    "groups": 2,
+    "members": 3,
+    "invitations": 1
+  }
 }

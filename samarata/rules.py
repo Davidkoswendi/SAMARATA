@@ -6,7 +6,7 @@ from .groups import MAX_MEMBERS, ROLE_KETUA, _group, _member
 
 FEE_NOMINAL = "nominal"
 FEE_PERSEN = "persentase"
-PERIODS = ["Mingguan", "Dua Mingguan", "Bulanan"]  # Periode iuran yang didukung aplikasi.  hanya menyebut "periode"
+PERIODS = ["Mingguan", "Bulanan"]
 
 
 # ---------- helper format ----------

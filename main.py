@@ -96,15 +96,10 @@ def menu_atur_lengkap(user, group, baru=False):
         iuran = _tanya("Nominal iuran (contoh Rp100.000)",
                        a.get("iuran") if ada else None,
                        rules.format_rupiah(a["iuran"]) if ada else None)
-        print("Periode: " + ", ".join(f"{i}. {p}"
-                                      for i, p in enumerate(rules.PERIODS, 1)))
         lama_periode = a.get("period") if ada else None
-        pp = input("Pilih periode (nomor)"
+        pp = input("Periode (Mingguan/Bulanan)"
                    + (f" [{lama_periode}]" if lama_periode else "") + ": ").strip()
-        if pp.isdigit() and 1 <= int(pp) <= len(rules.PERIODS):
-            periode = rules.PERIODS[int(pp) - 1]
-        else:
-            periode = lama_periode or ""
+        periode = pp if pp else (lama_periode or "")
         tanggal = _tanya("Tanggal jatuh tempo (1-31)",
                          a.get("due_day") if ada else None,
                          a.get("due_day") if ada else None)
@@ -196,11 +191,7 @@ def menu_buat_kelompok(user):
         print("BUAT ARISAN")
         nama = input("Nama kelompok       : ").strip()
         iuran = input("Nominal iuran       : ").strip()
-        print("Periode:")
-        for no, periode in enumerate(rules.PERIODS, 1):
-            print(f"  {no}. {periode}")
-        periode_pilihan = input("Pilih periode (nomor): ").strip()
-        periode = rules.PERIODS[int(periode_pilihan) - 1] if periode_pilihan.isdigit() and 1 <= int(periode_pilihan) <= len(rules.PERIODS) else ""
+        periode = input("Periode (Mingguan/Bulanan): ").strip()
         tanggal = input("Tanggal jatuh tempo : ").strip()
         putaran = input("Jumlah putaran      : ").strip()
         print("Mode giliran:")

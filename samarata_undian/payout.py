@@ -1,4 +1,4 @@
-"""Penyerahan dana kepada penerima (SKPL 3.1.3 c, TC41)."""
+"""Penyerahan dana kepada penerima."""
 from samarata import db
 from samarata.groups import _group, _member
 from samarata.rules import format_rupiah
@@ -64,7 +64,7 @@ def preview(user, gid):
 
 
 def record_handover(user, gid):
-    """TC41. Mencatat penyerahan dana penuh, lalu menandai putaran selesai."""
+    """. Mencatat penyerahan dana penuh, lalu menandai putaran selesai."""
     data = db.load()
     err, info, g = _siapkan(data, user, gid)
     if err:
@@ -81,7 +81,7 @@ def record_handover(user, gid):
         "recorded_by": user["id"], "time": db.now(),
     }
     data.setdefault("handovers", []).append(rec)
-    g["completed_rounds"] = info["round"]  # putaran selesai (juga untuk TC22)
+    g["completed_rounds"] = info["round"]  # putaran selesai (juga untuk )
     db.add_log(data, user["id"], "PENYERAHAN_DANA",
                f"Putaran {info['round']} kelompok '{g['name']}' kepada "
                f"{info['recipient_email']}: dana {format_rupiah(rec['collected'])}, "

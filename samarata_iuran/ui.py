@@ -8,14 +8,17 @@ from . import payments as pay
 
 
 def garis():
+    """Menjalankan fungsi garis."""
     print("=" * 50)
 
 
 def tampil(ok, pesan):
+    """Menampilkan pesan hasil operasi kepada pengguna."""
     print(("[OK] " if ok else "[GAGAL] ") + pesan)
 
 
 def menu_konfirmasi(user, group):
+    """Menangani menu konfirmasi."""
     garis()
     print(f"KONFIRMASI PEMBAYARAN - {group['name']}")
     a = rules.get_rules(user, group["id"])
@@ -35,6 +38,7 @@ def menu_konfirmasi(user, group):
 
 
 def menu_status(user, group):
+    """Menangani menu status."""
     garis()
     print(f"STATUS PEMBAYARAN - {group['name']}")
     s = pay.payment_statuses(user, group["id"])
@@ -50,6 +54,7 @@ def menu_status(user, group):
 
 
 def menu_saya(user, group):
+    """Menangani menu saya."""
     garis()
     print(f"RIWAYAT PEMBAYARAN SAYA - {group['name']}")
     rows = pay.my_payments(user, group["id"]) or []
@@ -63,6 +68,7 @@ def menu_saya(user, group):
 
 
 def menu_verifikasi(user, group):
+    """Menangani menu verifikasi."""
     gid = group["id"]
     while True:
         garis()
@@ -104,6 +110,7 @@ def menu_verifikasi(user, group):
 
 
 def menu_bendahara(user, group):
+    """Menangani menu bendahara."""
     gid = group["id"]
     while True:
         garis()

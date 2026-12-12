@@ -12,6 +12,7 @@ CORE_DIR = Path(__file__).resolve().parent.parent
 
 
 def _muat(paket, folder, modul):
+    """Fungsi internal untuk mendukung muat."""
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
     try:

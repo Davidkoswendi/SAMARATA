@@ -1,4 +1,4 @@
-"""Kelompok dan undangan (SKPL 3.1.1 c-d, TC08-TC15)."""
+"""Kelompok dan undangan."""
 import secrets
 
 from . import db
@@ -23,17 +23,19 @@ ROLE_BENDAHARA = "bendahara"
 ROLE_ANGGOTA = "anggota"
 
 MAX_NAME = 50
-MAX_MEMBERS = 50  # SKPL 3.2.4a
+MAX_MEMBERS = 50  #  3.2.4a
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # tanpa 0/O/1/I
 LINK_BASE = "https://samarata.id/gabung/"
 
 
 # ---------- helper internal ----------
 def _group(data, group_id):
+    """Fungsi internal untuk mendukung group."""
     return next((g for g in data["groups"] if g["id"] == group_id), None)
 
 
 def _member(data, group_id, user_id):
+    """Fungsi internal untuk mendukung member."""
     return next(
         (m for m in data["members"]
          if m["group_id"] == group_id and m["user_id"] == user_id),
@@ -42,6 +44,7 @@ def _member(data, group_id, user_id):
 
 
 def _add_member(data, group_id, user_id, role):
+    """Fungsi internal untuk mendukung add member."""
     m = {
         "id": db.next_id(data, "members"),
         "group_id": group_id,
@@ -54,6 +57,7 @@ def _add_member(data, group_id, user_id, role):
 
 
 def _new_code(data, length):
+    """Fungsi internal untuk mendukung new code."""
     used = {i["code"] for i in data["invitations"]}
     while True:
         code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(length))
@@ -63,7 +67,7 @@ def _new_code(data, length):
 
 def _cek_hak_undang(data, user, group_id):
     """Mengembalikan pesan error jika tidak boleh mengundang, else None.
-    Upaya di luar peran ditolak dan dicatat (SKPL 3.2.5c)."""
+    Upaya di luar peran ditolak dan dicatat."""
     if _group(data, group_id) is None:
         return "Kelompok tidak ditemukan."
     m = _member(data, group_id, user["id"])
@@ -77,17 +81,19 @@ def _cek_hak_undang(data, user, group_id):
 
 # ---------- kelompok ----------
 def get_role(user_id, group_id):
+    """Mengambil dan mengembalikan role."""
     data = db.load()
     m = _member(data, group_id, user_id)
     return m["role"] if m else None
 
 
 def can_invite(user, group_id) -> bool:
+    """Memeriksa hak atau kemampuan untuk invite."""
     return get_role(user["id"], group_id) == ROLE_KETUA
 
 
 def create_group(user, name: str, type_name: str):
-    """TC08-TC10. Mengembalikan (ok, pesan, kelompok)."""
+    """. Mengembalikan (ok, pesan, kelompok)."""
     name = (name or "").strip()
     type_name = (type_name or "").strip()
     if not name or not type_name:
@@ -121,7 +127,7 @@ def create_group(user, name: str, type_name: str):
 
 
 def my_groups(user):
-    """Daftar kelompok yang diikuti pengguna beserta perannya (TC05, TC56)."""
+    """Daftar kelompok yang diikuti pengguna beserta perannya (, )."""
     data = db.load()
     hasil = []
     for m in data["members"]:
@@ -148,6 +154,7 @@ def list_members(user, group_id):
 
 # ---------- undangan (hanya ketua) ----------
 def _shared_invite(user, group_id, kind, length, label):
+    """Fungsi internal untuk mendukung shared invite."""
     data = db.load()
     err = _cek_hak_undang(data, user, group_id)
     if err:
@@ -174,18 +181,18 @@ def _shared_invite(user, group_id, kind, length, label):
 
 
 def invite_by_code(user, group_id):
-    """TC11. Mengembalikan (ok, pesan, kode)."""
+    """. Mengembalikan (ok, pesan, kode)."""
     return _shared_invite(user, group_id, "code", 6, "Kode undangan")
 
 
 def invite_by_link(user, group_id):
-    """TC12. Mengembalikan (ok, pesan, tautan)."""
+    """. Mengembalikan (ok, pesan, tautan)."""
     ok, pesan, code = _shared_invite(user, group_id, "link", 10, "Tautan undangan")
     return ok, pesan, (LINK_BASE + code) if ok else None
 
 
 def invite_by_phone(user, group_id, phone):
-    """TC13. Undangan dikirim lewat WhatsApp (disimulasikan di tabel notifications)."""
+    """. Undangan dikirim lewat WhatsApp (disimulasikan di tabel notifications)."""
     data = db.load()
     err = _cek_hak_undang(data, user, group_id)
     if err:
@@ -247,7 +254,7 @@ def pending_invitations(user):
 
 
 def join(user, text):
-    """TC11-TC14. text = kode undangan ATAU tautan undangan.
+    """. text = kode undangan ATAU tautan undangan.
     Mengembalikan (ok, pesan, kelompok)."""
     token = (text or "").strip()
     if not token:
@@ -258,7 +265,7 @@ def join(user, text):
     inv = next((i for i in data["invitations"]
                 if i["code"] == token
                 and i["status"] in ("aktif", "menunggu")), None)
-    # TC14: kode salah. Undangan nomor HP hanya berlaku untuk nomor tujuannya.
+    # : kode salah. Undangan nomor HP hanya berlaku untuk nomor tujuannya.
     if inv is None or (inv["kind"] == "phone" and inv["phone"] != user["phone"]):
         return False, "Kode undangan tidak valid.", None
 

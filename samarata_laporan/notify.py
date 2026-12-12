@@ -1,6 +1,6 @@
-"""Pengingat dan notifikasi (SKPL 3.1.4, TC50-TC55).
+"""Pengingat dan notifikasi.
 WhatsApp disimulasikan. Bila gagal, dicoba ulang 3 kali lalu tampil di
-dalam aplikasi sebagai cadangan (SKPL 3.1.4c, 3.2.7b)."""
+dalam aplikasi sebagai cadangan."""
 import os
 
 from samarata import db
@@ -21,6 +21,7 @@ def whatsapp_send(phone, message):
 
 
 def _kirim(phone, message):
+    """Fungsi internal untuk mendukung kirim."""
     for i in range(1, MAX_RETRY + 1):
         try:
             if whatsapp_send(phone, message):
@@ -31,11 +32,13 @@ def _kirim(phone, message):
 
 
 def _email(data, uid):
+    """Fungsi internal untuk mendukung email."""
     u = next((x for x in data["users"] if x["id"] == uid), None)
     return u["email"] if u else "?"
 
 
 def _members(data, gid):
+    """Fungsi internal untuk mendukung members."""
     return [m["user_id"] for m in data["members"] if m["group_id"] == gid]
 
 
@@ -61,8 +64,9 @@ def deliver(data, uid, gid, kind, message, key, sent_on=None):
     return n
 
 
-# ---------- notifikasi aktivitas (TC53-TC55) ----------
+# ---------- notifikasi aktivitas () ----------
 def _bendahara_ids(data, gid):
+    """Fungsi internal untuk mendukung bendahara ids."""
     return [u for u in _members(data, gid) if pay.is_treasurer(data, u, gid)]
 
 
@@ -80,14 +84,15 @@ def _giliran_setelah(data, g, rnd):
 
 
 def sync_events():
-    """Membuat notifikasi dari kejadian di data: pembayaran masuk (TC53),
-    diverifikasi/ditolak (TC54), undian selesai dan penyerahan dana (TC55).
+    """Membuat notifikasi dari kejadian di data: pembayaran masuk (),
+    diverifikasi/ditolak (), undian selesai dan penyerahan dana ().
     Aman dipanggil berulang. Mengembalikan notifikasi baru."""
     data = db.load()
     baru = []
     gmap = {g["id"]: g for g in data["groups"]}
 
     def kirim(uid, gid, kind, pesan, key):
+        """Menjalankan fungsi kirim."""
         n = deliver(data, uid, gid, kind, pesan, key)
         if n:
             baru.append(n)
@@ -148,12 +153,14 @@ def tick(today_=None):
 
 # ---------- kotak masuk ----------
 def _milik(n, user):
+    """Fungsi internal untuk mendukung milik."""
     if n.get("user_id") is not None:
         return n["user_id"] == user["id"]
     return n.get("to_phone") == user["phone"]  # undangan nomor HP (Push 2)
 
 
 def inbox(user):
+    """Menjalankan fungsi inbox."""
     data = db.load()
     nama = {g["id"]: g["name"] for g in data["groups"]}
     rows = [{
@@ -167,10 +174,12 @@ def inbox(user):
 
 
 def unread_count(user):
+    """Menjalankan fungsi unread count."""
     return sum(1 for r in inbox(user) if not r["read"])
 
 
 def mark_all_read(user):
+    """Menjalankan fungsi mark all read."""
     data = db.load()
     ubah = False
     for n in data["notifications"]:

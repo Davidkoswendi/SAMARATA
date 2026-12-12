@@ -1,4 +1,4 @@
-"""Laporan kelompok yang sama untuk semua anggota (SKPL 3.1.5d, TC62)."""
+"""Laporan kelompok yang sama untuk semua anggota."""
 
 from samarata import db, rules
 from samarata.groups import _group, _member
@@ -8,7 +8,7 @@ from . import dashboard, history
 
 
 def build_report(user, gid):
-    """Isi laporan tidak bergantung pada siapa yang membuka (TC62).
+    """Isi laporan tidak bergantung pada siapa yang membuka ().
     Mengembalikan {'title', 'info', 'tables'} atau None bila bukan anggota."""
     data = db.load()
     g = _group(data, gid)

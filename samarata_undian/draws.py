@@ -1,5 +1,4 @@
-"""Undian acak, mode giliran, hasil permanen (SKPL 3.1.3 a, b, d, e;
-TC38-TC40, TC43, TC44)."""
+"""Undian acak, mode giliran, hasil permanen."""
 import hashlib
 import json
 import secrets
@@ -18,6 +17,7 @@ def _digest(rec):
 
 
 def members(user, gid):
+    """Menjalankan fungsi members."""
     data = db.load()
     if _member(data, gid, user["id"]) is None:
         return None
@@ -25,6 +25,7 @@ def members(user, gid):
 
 
 def _winners(data, gid):
+    """Fungsi internal untuk mendukung winners."""
     return {d["winner_id"] for d in data["draws"] if d["group_id"] == gid}
 
 
@@ -39,11 +40,12 @@ def eligible(user, gid):
 
 # ---------- mode giliran ----------
 def describe_mode(g):
+    """Menjalankan fungsi describe mode."""
     return "Urutan Tetap" if c.mode_of(g) == c.MODE_TETAP else "Undian Acak"
 
 
 def set_mode(user, gid, mode, ordered_ids=None):
-    """TC43. Ketua memilih mode undian acak atau urutan tetap.
+    """. Ketua memilih mode undian acak atau urutan tetap.
     Mengembalikan (ok, pesan)."""
     data = db.load()
     err = c.check_ketua(data, user, gid, "mengatur mode giliran")
@@ -81,7 +83,7 @@ def set_mode(user, gid, mode, ordered_ids=None):
 
 # ---------- undian ----------
 def run_draw(user, gid):
-    """TC38 dan TC39. Mengembalikan (ok, pesan, rekaman)."""
+    """ dan . Mengembalikan (ok, pesan, rekaman)."""
     data = db.load()
     err = c.check_ketua(data, user, gid, "menjalankan undian")
     if err:
@@ -142,6 +144,7 @@ def list_draws(user, gid):
 
 
 def _tolak_ubah(user, gid, draw_id, aksi):
+    """Fungsi internal untuk mendukung tolak ubah."""
     data = db.load()
     if _member(data, gid, user["id"]) is None:
         return False, "Anda bukan anggota kelompok ini."
@@ -156,17 +159,18 @@ def _tolak_ubah(user, gid, draw_id, aksi):
 
 
 def change_draw(user, gid, draw_id, *_):
-    """TC40. Selalu ditolak (SKPL 3.2.5f)."""
+    """. Selalu ditolak."""
     return _tolak_ubah(user, gid, draw_id, "mengubah")
 
 
 def delete_draw(user, gid, draw_id):
-    """TC40. Selalu ditolak."""
+    """. Selalu ditolak."""
     return _tolak_ubah(user, gid, draw_id, "menghapus")
 
 
 # ---------- ikhtisar giliran ----------
 def overview(user, gid):
+    """Menjalankan fungsi overview."""
     data = db.load()
     g = _group(data, gid)
     if g is None or _member(data, gid, user["id"]) is None:

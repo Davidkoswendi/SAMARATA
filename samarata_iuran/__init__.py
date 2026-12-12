@@ -1,1 +1,1 @@
-"""SAMARATA - fitur iuran dan verifikasi pembayaran (SKPL 3.1.2)."""
+"""SAMARATA - fitur iuran dan verifikasi pembayaran."""

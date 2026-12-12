@@ -1,4 +1,4 @@
-"""Riwayat transaksi lengkap dengan filter (SKPL 3.1.5b, TC60)."""
+"""Riwayat transaksi lengkap dengan filter."""
 from samarata import db
 from samarata.groups import _member
 from samarata.rules import format_rupiah
@@ -10,12 +10,14 @@ TYPES = ["iuran", "denda", "koreksi", "setoran", "penarikan",
 
 
 def _row(ts, tgl, jenis, anggota, ket, nominal=None):
+    """Fungsi internal untuk mendukung row."""
     return {"ts": ts, "date": tgl, "type": jenis, "member": anggota,
             "desc": ket, "amount": nominal,
             "amount_text": format_rupiah(nominal) if nominal is not None else "-"}
 
 
 def entries(data, gid):
+    """Menjalankan fungsi entries."""
     em = lambda uid: next((u["email"] for u in data["users"] if u["id"] == uid), "?")
     rows = []
     for p in data["payments"]:

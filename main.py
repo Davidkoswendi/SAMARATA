@@ -8,15 +8,18 @@ from samarata_undian import draws
 PLUGINS = plugins.load_plugins()  # fitur dari repo lain, kalau foldernya ada
 
 def garis():
+    """Menjalankan fungsi garis."""
     print("=" * 50)
 
 
 def tampil(ok, pesan):
+    """Menampilkan pesan hasil operasi kepada pengguna."""
     print(("[OK] " if ok else "[GAGAL] ") + pesan)
 
 
 # ---------- akun ----------
 def menu_daftar():
+    """Menangani menu daftar."""
     garis()
     print("PENDAFTARAN AKUN")
     phone = input("Nomor HP    : ")
@@ -28,6 +31,7 @@ def menu_daftar():
 
 
 def menu_login():
+    """Menangani menu login."""
     garis()
     print("LOGIN")
     ident = input("Email / No. HP : ")
@@ -39,6 +43,7 @@ def menu_login():
 
 # ---------- tampilan aturan ----------
 def cetak_aturan(a):
+    """Mencetak informasi aturan."""
     if a["diatur"]:
         print(f"Nominal iuran       : {rules.format_rupiah(a['iuran'])}")
         print(f"Periode             : {a['period']}")
@@ -50,7 +55,7 @@ def cetak_aturan(a):
 
 
 def gabung_dengan_pratinjau(user, kode):
-    """Tampilkan ringkasan aturan SEBELUM bergabung (TC20)."""
+    """Tampilkan ringkasan aturan SEBELUM bergabung ()."""
     ok, pesan, info = rules.preview_invitation(user, kode)
     if not ok:
         tampil(False, pesan)
@@ -122,6 +127,7 @@ def menu_atur_lengkap(user, group, baru=False):
 
 
 def menu_aturan(user, group):
+    """Menangani menu aturan."""
     gid = group["id"]
     while True:
         ketua = groups.get_role(user["id"], gid) == groups.ROLE_KETUA
@@ -146,6 +152,7 @@ def menu_aturan(user, group):
 
 # ---------- kelompok ----------
 def menu_buat_kelompok(user):
+    """Menangani menu buat kelompok."""
     garis()
     print("BUAT KELOMPOK")
     jenis = list(groups.GROUP_TYPES)
@@ -239,6 +246,7 @@ def menu_buat_kelompok(user):
 
 
 def menu_gabung(user):
+    """Menangani menu gabung."""
     garis()
     print("GABUNG KELOMPOK")
     kode = input("Masukkan kode atau tautan undangan: ")
@@ -246,6 +254,7 @@ def menu_gabung(user):
 
 
 def menu_undang(user, group):
+    """Menangani menu undang."""
     while True:
         garis()
         print(f"UNDANG ANGGOTA - {group['name']}")
@@ -270,13 +279,14 @@ def menu_undang(user, group):
 
 
 def menu_kelompok(user, group):
+    """Menangani menu kelompok."""
     while True:
         peran = groups.get_role(user["id"], group["id"])
         garis()
         print(f"KELOMPOK: {group['name']} ({group['type']})")
         print(f"Peran Anda: {peran}")
         print("1. Lihat Anggota")
-        if groups.can_invite(user, group["id"]):  # TC15: hanya ketua
+        if groups.can_invite(user, group["id"]):  # : hanya ketua
             print("2. Undang Anggota")
         print("3. Aturan Kelompok")
         tambahan = plugins.group_items(PLUGINS, user, group)  # menu dari repo lain
@@ -300,6 +310,7 @@ def menu_kelompok(user, group):
 
 
 def beranda(user):
+    """Menjalankan fungsi beranda."""
     while True:
         garis()
         print(f"BERANDA - {user['email']}")
@@ -336,6 +347,7 @@ def beranda(user):
 
 
 def main():
+    """Menjalankan fungsi main."""
     while True:
         garis()
         print("SAMARATA - Satuan Masalah Arisan Bersara & Tabungan")

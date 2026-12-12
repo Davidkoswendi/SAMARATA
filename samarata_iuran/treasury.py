@@ -1,5 +1,4 @@
-"""Pencatatan atas nama anggota dan denda keterlambatan
-(SKPL 3.1.2 e dan g, TC33 dan TC37)."""
+"""Pencatatan atas nama anggota dan denda keterlambatan."""
 from samarata import db
 from samarata.groups import ROLE_KETUA, _group, _member
 from samarata.rules import format_rupiah, parse_rupiah
@@ -11,7 +10,7 @@ ON_BEHALF_METHODS = ["Tunai", "Transfer bank", "E-Money"]
 
 
 def record_for_member(user, group_id, member_user_id, amount, paid_date, method):
-    """TC33. Bendahara mencatat pembayaran atas nama anggota; langsung lunas.
+    """. Bendahara mencatat pembayaran atas nama anggota; langsung lunas.
     Mengembalikan (ok, pesan, pembayaran)."""
     data = db.load()
     g = _group(data, group_id)
@@ -77,8 +76,9 @@ def record_for_member(user, group_id, member_user_id, amount, paid_date, method)
     return True, pesan, rec
 
 
-# ---------- denda keterlambatan (TC37) ----------
+# ---------- denda keterlambatan () ----------
 def describe_late_fee(g) -> str:
+    """Menjalankan fungsi describe late fee."""
     lf = g.get("late_fee") or {}
     if not lf.get("enabled"):
         return "Nonaktif"
@@ -86,6 +86,7 @@ def describe_late_fee(g) -> str:
 
 
 def get_late_fee(user, group_id):
+    """Mengambil dan mengembalikan late fee."""
     data = db.load()
     g = _group(data, group_id)
     if g is None or _member(data, group_id, user["id"]) is None:
@@ -147,6 +148,7 @@ def set_late_fee(user, group_id, enabled, amount=None, grace_days=None):
 
 
 def set_manual_late_fee(user, group_id, member_user_id, amount):
+    """Mengubah atau menetapkan manual late fee."""
     data = db.load()
     g = _group(data, group_id)
     if g is None:
@@ -175,6 +177,7 @@ def set_manual_late_fee(user, group_id, member_user_id, amount):
 
 
 def clear_manual_late_fee(user, group_id, member_user_id=None):
+    """Membebaskan atau mengosongkan manual late fee."""
     data = db.load()
     g = _group(data, group_id)
     if g is None:

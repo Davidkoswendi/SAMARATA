@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _cari_core():
+    """Fungsi internal untuk mendukung cari core."""
     env = os.environ.get("SAMARATA_CORE")
     if env:
         return Path(env)
@@ -57,32 +58,40 @@ class TestUndian(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        """Menjalankan fungsi tearDownClass."""
         cls.base_dir.cleanup()
 
     def setUp(self):
+        """Menjalankan fungsi setUp."""
         self.tmp = tempfile.TemporaryDirectory()
         path = os.path.join(self.tmp.name, "t.json")
         shutil.copyfile(self.base, path)
         os.environ["SAMARATA_DB"] = path
 
     def tearDown(self):
+        """Menjalankan fungsi tearDown."""
         self.tmp.cleanup()
 
     # ---------- helper ----------
     def aksi(self):
+        """Menjalankan fungsi aksi."""
         return [l["action"] for l in db.load()["logs"]]
 
     def grup(self):
+        """Menjalankan fungsi grup."""
         return next(x for x in db.load()["groups"] if x["id"] == self.gid)
 
     def urutan(self):
+        """Menjalankan fungsi urutan."""
         return self.grup()["turn_order"]
 
     def tetap(self, urut):
+        """Menjalankan fungsi tetap."""
         return draws.set_mode(self.rina, self.gid, c.MODE_TETAP,
                               [u["id"] for u in urut])
 
     def isi_dana(self, rnd, nominal=100000):
+        """Menjalankan fungsi isi dana."""
         data = db.load()
         for u in self.semua:
             data["payments"].append({
@@ -95,10 +104,12 @@ class TestUndian(unittest.TestCase):
         db.save(data)
 
     def id_semua(self):
+        """Menjalankan fungsi id semua."""
         return [u["id"] for u in self.semua]
 
-    # ================= TC38 =================
-    def test_tc38_undian_acak(self):
+    
+    def test_38_undian_acak(self):
+        """Menjalankan pengujian untuk skenario undian acak."""
         ok, pesan, d = draws.run_draw(self.rina, self.gid)
         self.assertTrue(ok, pesan)
         self.assertIn(d["winner_id"], self.id_semua())
@@ -106,19 +117,22 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(len(db.load()["draws"]), 1)
         self.assertIn("UNDIAN", self.aksi())
 
-    def test_tc38_tidak_ganda_per_putaran(self):
+    def test_38_tidak_ganda_per_putaran(self):
+        """Menjalankan pengujian untuk skenario tidak ganda per putaran."""
         draws.run_draw(self.rina, self.gid)
         ok, pesan, _ = draws.run_draw(self.rina, self.gid)
         self.assertFalse(ok)
         self.assertIn("sudah dijalankan", pesan)
 
-    def test_tc38_tabungan_ditolak(self):
+    def test_38_tabungan_ditolak(self):
+        """Menjalankan pengujian untuk skenario tabungan ditolak."""
         ok, pesan, _ = draws.run_draw(self.rina, self.tid)
         self.assertFalse(ok)
         self.assertIn("arisan", pesan)
 
-    # ================= TC39 =================
-    def test_tc39_hanya_yang_belum_menang(self):
+    
+    def test_39_hanya_yang_belum_menang(self):
+        """Menjalankan pengujian untuk skenario hanya yang belum menang."""
         menang = []
         for r in range(1, 5):
             ok, _, d = draws.run_draw(self.rina, self.gid)
@@ -135,8 +149,9 @@ class TestUndian(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("sudah pernah menang", pesan)
 
-    # ================= TC40 =================
-    def test_tc40_permanen(self):
+    
+    def test_40_permanen(self):
+        """Menjalankan pengujian untuk skenario permanen."""
         d = draws.run_draw(self.rina, self.gid)[2]
         lihat = draws.list_draws(self.budi, self.gid)
         self.assertTrue(lihat[0]["valid"])
@@ -149,7 +164,8 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(db.load()["draws"][0]["winner_id"], d["winner_id"])
         self.assertIn("UBAH_UNDIAN_DITOLAK", self.aksi())
 
-    def test_tc40_deteksi_perubahan_data(self):
+    def test_40_deteksi_perubahan_data(self):
+        """Menjalankan pengujian untuk skenario deteksi perubahan data."""
         d = draws.run_draw(self.rina, self.gid)[2]
         data = db.load()
         lain = next(u for u in self.id_semua() if u != d["winner_id"])
@@ -157,11 +173,13 @@ class TestUndian(unittest.TestCase):
         db.save(data)
         self.assertFalse(draws.list_draws(self.budi, self.gid)[0]["valid"])
 
-    # ================= TC41 =================
-    def test_tc41_tanpa_potongan(self):
+    
+    def test_41_tanpa_potongan(self):
+        """Menjalankan pengujian untuk skenario tanpa potongan."""
         self.assertEqual(payout.compute_payout(None, 1000000), (0, 1000000))
 
-    def test_tc41_catat_nominal(self):
+    def test_41_catat_nominal(self):
+        """Menjalankan pengujian untuk skenario catat nominal."""
         draws.run_draw(self.rina, self.gid)
         self.isi_dana(1)
         ok, _, p = payout.preview(self.rina, self.gid)
@@ -178,12 +196,14 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(riwayat[0]["fee_amount"], 0)
         self.assertTrue({"PENYERAHAN_DANA", "PUTARAN_SELESAI"} <= set(self.aksi()))
 
-    def test_tc41_biaya_persentase_dinonaktifkan(self):
+    def test_41_biaya_persentase_dinonaktifkan(self):
+        """Menjalankan pengujian untuk skenario biaya persentase dinonaktifkan."""
         ok, _, _ = rules.set_admin_fee(self.rina, self.gid,
                                        rules.FEE_PERSEN, "2%")
         self.assertFalse(ok)
 
-    def test_tc41_validasi(self):
+    def test_41_validasi(self):
+        """Menjalankan pengujian untuk skenario validasi."""
         ok, pesan, _ = payout.record_handover(self.rina, self.gid)
         self.assertFalse(ok)
         self.assertIn("penerima", pesan)
@@ -198,7 +218,8 @@ class TestUndian(unittest.TestCase):
         self.assertIn("AKSES_DITOLAK", self.aksi())
         self.assertEqual(self.grup().get("completed_rounds", 0), 0)
 
-    def test_tc41_tidak_ada_biaya_baru(self):
+    def test_41_tidak_ada_biaya_baru(self):
+        """Menjalankan pengujian untuk skenario tidak ada biaya baru."""
         draws.run_draw(self.rina, self.gid)
         self.isi_dana(1)
         r1 = payout.record_handover(self.rina, self.gid)[2]
@@ -212,7 +233,8 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(r2["fee_amount"], 0)
         self.assertEqual(r2["net"], 400000)
 
-    def test_tc41_koreksi_dihitung(self):
+    def test_41_koreksi_dihitung(self):
+        """Menjalankan pengujian untuk skenario koreksi dihitung."""
         draws.run_draw(self.rina, self.gid)
         self.isi_dana(1)
         data = db.load()
@@ -225,8 +247,9 @@ class TestUndian(unittest.TestCase):
         p = payout.preview(self.rina, self.gid)[2]
         self.assertEqual(p["collected"], 350000)
 
-    # ================= TC43 =================
-    def test_tc43_urutan_tetap(self):
+    
+    def test_43_urutan_tetap(self):
+        """Menjalankan pengujian untuk skenario urutan tetap."""
         ok, _ = self.tetap([self.budi, self.siti, self.rina, self.dewi])
         self.assertTrue(ok)
         o = draws.overview(self.siti, self.gid)
@@ -243,7 +266,8 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(r2["recipient_id"], self.siti["id"])
         self.assertEqual(db.load()["draws"], [])  # tanpa undian
 
-    def test_tc43_validasi_urutan(self):
+    def test_43_validasi_urutan(self):
+        """Menjalankan pengujian untuk skenario validasi urutan."""
         self.assertFalse(self.tetap([self.budi, self.siti, self.rina])[0])
         ids = self.id_semua()
         self.assertFalse(draws.set_mode(self.rina, self.gid, c.MODE_TETAP,
@@ -251,7 +275,8 @@ class TestUndian(unittest.TestCase):
         self.assertFalse(draws.set_mode(self.rina, self.gid, "acak")[0])
         self.assertFalse(draws.set_mode(self.rina, self.tid, c.MODE_TETAP, [1])[0])
 
-    def test_tc43_terkunci_setelah_berjalan(self):
+    def test_43_terkunci_setelah_berjalan(self):
+        """Menjalankan pengujian untuk skenario terkunci setelah berjalan."""
         self.tetap(self.semua)
         self.isi_dana(1)
         payout.record_handover(self.rina, self.gid)
@@ -259,8 +284,9 @@ class TestUndian(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("tidak dapat diubah", pesan)
 
-    # ================= TC44 =================
-    def test_tc44_tampilan_biasa(self):
+    
+    def test_44_tampilan_biasa(self):
+        """Menjalankan pengujian untuk skenario tampilan biasa."""
         names = ["a", "b", "c"]
         ok, _, d = draws.run_draw(self.rina, self.gid)
         self.assertTrue(ok)
@@ -268,8 +294,9 @@ class TestUndian(unittest.TestCase):
         hasil = draws.list_draws(self.budi, self.gid)[0]
         self.assertIn(hasil["winner_email"], hasil["participant_emails"])
 
-    # ================= TC45 =================
-    def test_tc45_tukar_disetujui(self):
+    
+    def test_45_tukar_disetujui(self):
+        """Menjalankan pengujian untuk skenario tukar disetujui."""
         self.tetap(self.semua)  # rina1 budi2 siti3 dewi4
         ok, _, s = exchange.request_swap(self.budi, self.gid, self.dewi["id"])
         self.assertTrue(ok)
@@ -286,7 +313,8 @@ class TestUndian(unittest.TestCase):
         riwayat = exchange.list_swaps(self.siti, self.gid)
         self.assertEqual(riwayat[0]["status"], c.SW_OK)
 
-    def test_tc45_urutan_persetujuan(self):
+    def test_45_urutan_persetujuan(self):
+        """Menjalankan pengujian untuk skenario urutan persetujuan."""
         self.tetap(self.semua)
         s = exchange.request_swap(self.budi, self.gid, self.dewi["id"])[2]
         ok, _, _ = exchange.decide_swap(self.rina, self.gid, s["id"], True)
@@ -300,7 +328,8 @@ class TestUndian(unittest.TestCase):
         self.assertIn("ketua", pesan)
         self.assertEqual(self.urutan(), self.id_semua())  # belum berubah
 
-    def test_tc45_batasan(self):
+    def test_45_batasan(self):
+        """Menjalankan pengujian untuk skenario batasan."""
         ok, pesan, _ = exchange.request_swap(self.budi, self.gid, self.dewi["id"])
         self.assertFalse(ok)  # mode undian
         self.assertIn("urutan tetap", pesan)
@@ -312,7 +341,8 @@ class TestUndian(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("menunggu", pesan)
 
-    def test_tc45_giliran_berjalan_tidak_bisa_ditukar(self):
+    def test_45_giliran_berjalan_tidak_bisa_ditukar(self):
+        """Menjalankan pengujian untuk skenario giliran berjalan tidak bisa ditukar."""
         self.tetap(self.semua)
         self.isi_dana(1)
         payout.record_handover(self.rina, self.gid)  # putaran 1 selesai
@@ -320,8 +350,9 @@ class TestUndian(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("sudah berjalan", pesan)
 
-    # ================= TC46 =================
-    def test_tc46_ditolak_ketua(self):
+    
+    def test_46_ditolak_ketua(self):
+        """Menjalankan pengujian untuk skenario ditolak ketua."""
         self.tetap(self.semua)
         s = exchange.request_swap(self.budi, self.gid, self.dewi["id"])[2]
         exchange.respond_swap(self.dewi, self.gid, s["id"], True)
@@ -334,7 +365,8 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(exchange.list_swaps(self.siti, self.gid)[0]["note"],
                          "belum disepakati")
 
-    def test_tc46_ditolak_anggota_tujuan(self):
+    def test_46_ditolak_anggota_tujuan(self):
+        """Menjalankan pengujian untuk skenario ditolak anggota tujuan."""
         self.tetap(self.semua)
         s = exchange.request_swap(self.budi, self.gid, self.dewi["id"])[2]
         ok, _, s2 = exchange.respond_swap(self.dewi, self.gid, s["id"], False)
@@ -343,8 +375,9 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(self.urutan(), self.id_semua())
         self.assertFalse(exchange.decide_swap(self.rina, self.gid, s["id"], True)[0])
 
-    # ================= TC47 =================
-    def test_tc47_lelang(self):
+    
+    def test_47_lelang(self):
+        """Menjalankan pengujian untuk skenario lelang."""
         self.tetap(self.semua)
         ok, _, a = auction.open_auction(self.rina, self.gid, "2")
         self.assertTrue(ok)
@@ -359,7 +392,8 @@ class TestUndian(unittest.TestCase):
         self.assertFalse(ok)  # hanya satu lelang terbuka
         self.assertIn("TAWAR_LELANG", self.aksi())
 
-    def test_tc47_validasi_penawaran(self):
+    def test_47_validasi_penawaran(self):
+        """Menjalankan pengujian untuk skenario validasi penawaran."""
         self.tetap(self.semua)
         a = auction.open_auction(self.rina, self.gid, "2")[2]
         auction.place_bid(self.siti, self.gid, a["id"], "Rp50.000")
@@ -372,8 +406,9 @@ class TestUndian(unittest.TestCase):
         self.assertFalse(auction.place_bid(self.eko, self.gid, a["id"], "Rp90.000")[0])
         self.assertFalse(auction.open_auction(self.rina, self.gid, "9")[0])
 
-    # ================= TC48 =================
-    def test_tc48_hasil_permanen(self):
+    
+    def test_48_hasil_permanen(self):
+        """Menjalankan pengujian untuk skenario hasil permanen."""
         self.tetap(self.semua)
         a = auction.open_auction(self.rina, self.gid, "2")[2]
         auction.place_bid(self.siti, self.gid, a["id"], "Rp50.000")
@@ -399,7 +434,8 @@ class TestUndian(unittest.TestCase):
         db.save(data)
         self.assertFalse(auction.list_auctions(self.siti, self.gid)[0]["valid"])
 
-    def test_tc48_tanpa_penawaran(self):
+    def test_48_tanpa_penawaran(self):
+        """Menjalankan pengujian untuk skenario tanpa penawaran."""
         self.tetap(self.semua)
         a = auction.open_auction(self.rina, self.gid, "3")[2]
         ok, _, a2 = auction.close_auction(self.rina, self.gid, a["id"])
@@ -407,8 +443,9 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(a2["status"], c.AU_KOSONG)
         self.assertEqual(self.urutan(), self.id_semua())
 
-    # ================= TC49 =================
-    def test_tc49_anggota_biasa(self):
+    
+    def test_49_anggota_biasa(self):
+        """Menjalankan pengujian untuk skenario anggota biasa."""
         ok, pesan, _ = draws.run_draw(self.budi, self.gid)
         self.assertFalse(ok)
         self.assertIn("ketua", pesan)
@@ -424,6 +461,7 @@ class TestUndian(unittest.TestCase):
 
     # ================= tambahan =================
     def test_penyerahan_diblokir_saat_lelang(self):
+        """Menjalankan pengujian untuk skenario penyerahan diblokir saat lelang."""
         self.tetap(self.semua)
         a = auction.open_auction(self.rina, self.gid, "2")[2]
         self.isi_dana(1)
@@ -436,6 +474,7 @@ class TestUndian(unittest.TestCase):
         self.assertEqual(rec["recipient_id"], self.rina["id"])
 
     def test_batalkan_pertukaran_dan_lelang(self):
+        """Menjalankan pengujian untuk skenario batalkan pertukaran dan lelang."""
         self.tetap(self.semua)
         s = exchange.request_swap(self.budi, self.gid, self.dewi["id"])[2]
         self.assertFalse(exchange.cancel_swap(self.siti, self.gid, s["id"])[0])

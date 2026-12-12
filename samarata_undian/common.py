@@ -18,43 +18,51 @@ AU_BATAL = "dibatalkan"
 
 
 def email_of(data, uid):
+    """Menjalankan fungsi email of."""
     u = next((x for x in data["users"] if x["id"] == uid), None)
     return u["email"] if u else "?"
 
 
 def mode_of(g):
+    """Menjalankan fungsi mode of."""
     return g.get("turn_mode", MODE_UNDIAN)
 
 
 def order_of(g):
+    """Menjalankan fungsi order of."""
     return list(g.get("turn_order", []))
 
 
 def done(g):
+    """Menjalankan fungsi done."""
     return g.get("completed_rounds", 0)
 
 
 def total_rounds(g):
+    """Menjalankan fungsi total rounds."""
     return (g.get("rules") or {}).get("rounds")
 
 
 def member_ids(data, gid):
+    """Menjalankan fungsi member ids."""
     return [m["user_id"] for m in data["members"] if m["group_id"] == gid]
 
 
 def member_rows(data, gid):
+    """Menjalankan fungsi member rows."""
     return [{"user_id": m["user_id"], "email": email_of(data, m["user_id"]),
              "role": m["role"]}
             for m in data["members"] if m["group_id"] == gid]
 
 
 def slot_of(g, uid):
+    """Menjalankan fungsi slot of."""
     order = g.get("turn_order", [])
     return order.index(uid) + 1 if uid in order else None
 
 
 def deny(data, user, group_id, aksi, siapa="ketua"):
-    """Upaya di luar peran ditolak dan dicatat (SKPL 3.2.5c)."""
+    """Upaya di luar peran ditolak dan dicatat."""
     db.add_log(data, user["id"], "AKSES_DITOLAK",
                f"Mencoba {aksi} di kelompok #{group_id}")
     db.save(data)
@@ -82,11 +90,13 @@ def round_winner(data, g, rnd):
 
 
 def pending_swaps(data, gid):
+    """Menjalankan fungsi pending swaps."""
     return [s for s in data["swaps"]
             if s["group_id"] == gid and s["status"] in (SW_B, SW_KETUA)]
 
 
 def open_auctions(data, gid):
+    """Menjalankan fungsi open auctions."""
     return [a for a in data["auctions"]
             if a["group_id"] == gid and a["status"] == AU_BUKA]
 

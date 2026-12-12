@@ -7,18 +7,22 @@ from . import activity, dashboard, history, notify, report
 
 
 def garis():
+    """Menjalankan fungsi garis."""
     print("=" * 50)
 
 
 def tampil(ok, pesan):
+    """Menampilkan pesan hasil operasi kepada pengguna."""
     print(("[OK] " if ok else "[GAGAL] ") + pesan)
 
 
 def _ketua(user, gid):
+    """Fungsi internal untuk mendukung ketua."""
     return groups.get_role(user["id"], gid) == groups.ROLE_KETUA
 
 
 def _tick():
+    """Fungsi internal untuk mendukung tick."""
     try:
         notify.tick()
     except Exception as e:
@@ -27,6 +31,7 @@ def _tick():
 
 # ---------- notifikasi ----------
 def menu_notifikasi(user, group):
+    """Menangani menu notifikasi."""
     _tick()
     garis()
     print("NOTIFIKASI SAYA")
@@ -44,6 +49,7 @@ def menu_notifikasi(user, group):
 
 # ---------- dasbor ----------
 def cetak_dasbor(d):
+    """Mencetak informasi dasbor."""
     garis()
     print(f"DASBOR - {d['group']} ({d['type']})")
     print(f"Jumlah anggota       : {d['members']}")
@@ -66,6 +72,7 @@ def cetak_dasbor(d):
 
 
 def menu_dasbor(user, group):
+    """Menangani menu dasbor."""
     gid = group["id"]
     while True:
         d = dashboard.build(user, gid)
@@ -84,6 +91,7 @@ def menu_dasbor(user, group):
 
 # ---------- riwayat ----------
 def menu_riwayat(user, group):
+    """Menangani menu riwayat."""
     gid = group["id"]
     f = {"member": "", "start": "", "end": "", "jenis": ""}
     while True:
@@ -117,6 +125,7 @@ def menu_riwayat(user, group):
 
 # ---------- log ----------
 def menu_log(user, group):
+    """Menangani menu log."""
     garis()
     print(f"LOG AKTIVITAS - {group['name']}")
     rows = activity.list_logs(user, group["id"], limit=50)

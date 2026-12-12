@@ -1,4 +1,4 @@
-"""Lelang nomor urut giliran (SKPL 3.1.3 g, TC47-TC48).
+"""Lelang nomor urut giliran.
 Pemenang lelang menempati nomor yang dilelang; pemegang lama menempati nomor
 lama pemenang. Hasil yang sudah ditetapkan tidak dapat diubah."""
 import hashlib
@@ -12,18 +12,20 @@ from . import common as c
 
 
 def _digest(a):
+    """Fungsi internal untuk mendukung digest."""
     isi = {k: a[k] for k in ("group_id", "slot", "holder_id", "status",
                               "bids", "result")}
     return hashlib.sha256(json.dumps(isi, sort_keys=True).encode()).hexdigest()
 
 
 def _find(data, gid, aid):
+    """Fungsi internal untuk mendukung find."""
     return next((a for a in data["auctions"]
                  if a["id"] == aid and a["group_id"] == gid), None)
 
 
 def open_auction(user, gid, slot_text):
-    """TC47. Ketua membuka lelang untuk satu nomor urut."""
+    """. Ketua membuka lelang untuk satu nomor urut."""
     data = db.load()
     err = c.check_ketua(data, user, gid, "membuka lelang nomor urut")
     if err:
@@ -58,7 +60,7 @@ def open_auction(user, gid, slot_text):
 
 
 def place_bid(user, gid, aid, amount):
-    """TC47. Anggota memasang penawaran; harus lebih tinggi dari penawaran terakhir."""
+    """. Anggota memasang penawaran; harus lebih tinggi dari penawaran terakhir."""
     data = db.load()
     g = _group(data, gid)
     if g is None:
@@ -91,7 +93,7 @@ def place_bid(user, gid, aid, amount):
 
 
 def close_auction(user, gid, aid):
-    """TC48. Ketua menutup lelang dan menetapkan pemenang (penawaran tertinggi)."""
+    """. Ketua menutup lelang dan menetapkan pemenang (penawaran tertinggi)."""
     data = db.load()
     err = c.check_ketua(data, user, gid, "menutup lelang")
     if err:
@@ -159,7 +161,7 @@ def cancel_auction(user, gid, aid):
 
 
 def change_auction_result(user, gid, aid, *_):
-    """TC48. Hasil lelang yang sudah ditetapkan tidak dapat diubah."""
+    """. Hasil lelang yang sudah ditetapkan tidak dapat diubah."""
     data = db.load()
     if _member(data, gid, user["id"]) is None:
         return False, "Anda bukan anggota kelompok ini."

@@ -17,6 +17,7 @@ def baca_sandi(prompt: str = "Kata sandi: ") -> str:
 
 
 def _sandi_windows(prompt: str) -> str:
+    """Fungsi internal untuk mendukung sandi windows."""
     import msvcrt
 
     sys.stdout.write(prompt)
@@ -43,6 +44,7 @@ def _sandi_windows(prompt: str) -> str:
 
 
 def _sandi_unix(prompt: str) -> str:
+    """Fungsi internal untuk mendukung sandi unix."""
     import termios
     import tty
 

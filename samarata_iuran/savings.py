@@ -1,5 +1,4 @@
-"""Tabungan bersama: setoran, penarikan, saldo, target
-(SKPL 3.1.2 f, TC34-TC36)."""
+"""Tabungan bersama: setoran, penarikan, saldo, target."""
 from samarata import db
 from samarata.groups import ROLE_KETUA, _group, _member
 from samarata.rules import format_rupiah, parse_rupiah
@@ -8,6 +7,7 @@ from . import payments as pay
 
 
 def balance(data, group_id) -> int:
+    """Menjalankan fungsi balance."""
     total = 0
     for s in data["savings"]:
         if s["group_id"] == group_id:
@@ -16,11 +16,13 @@ def balance(data, group_id) -> int:
 
 
 def _progress(g, saldo):
+    """Fungsi internal untuk mendukung progress."""
     target = g.get("target")
     return round(saldo * 100 / target, 1) if target else None
 
 
 def _ringkas(g, saldo) -> str:
+    """Fungsi internal untuk mendukung ringkas."""
     p = _progress(g, saldo)
     if p is None:
         return f"Saldo total: {format_rupiah(saldo)} (target dana belum ditetapkan)."
@@ -29,6 +31,7 @@ def _ringkas(g, saldo) -> str:
 
 
 def _record(user, group_id, member_user_id, kind, amount, tanggal):
+    """Fungsi internal untuk mendukung record."""
     data = db.load()
     g = _group(data, group_id)
     if g is None:
@@ -53,7 +56,7 @@ def _record(user, group_id, member_user_id, kind, amount, tanggal):
         return False, "Format tanggal tidak valid. Contoh: 4 Desember 2026.", None
 
     saldo = balance(data, group_id)
-    if kind == "penarikan" and nominal > saldo:  # TC36
+    if kind == "penarikan" and nominal > saldo:  # 
         return False, (f"Saldo tidak mencukupi. Saldo saat ini "
                        f"{format_rupiah(saldo)}."), None
 
@@ -73,17 +76,17 @@ def _record(user, group_id, member_user_id, kind, amount, tanggal):
 
 
 def deposit(user, group_id, member_user_id, amount, tanggal):
-    """TC34."""
+    """."""
     return _record(user, group_id, member_user_id, "setoran", amount, tanggal)
 
 
 def withdraw(user, group_id, member_user_id, amount, tanggal):
-    """TC35-TC36."""
+    """."""
     return _record(user, group_id, member_user_id, "penarikan", amount, tanggal)
 
 
 def set_target(user, group_id, amount):
-    """Ketua menetapkan target dana (asumsi: SKPL hanya menyebut 'target dana')."""
+    """Ketua menetapkan target dana (asumsi:  hanya menyebut 'target dana')."""
     data = db.load()
     g = _group(data, group_id)
     if g is None:

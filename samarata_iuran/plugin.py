@@ -9,7 +9,7 @@ NAMA = "Iuran"
 def group_menu(user, group):
     """Menu tambahan di dalam kelompok: [(label, fungsi(user, group))]."""
     gid = group["id"]
-    bendahara = payments.can_verify(user, gid)  # TC30: anggota biasa tidak melihat
+    bendahara = payments.can_verify(user, gid)  # : anggota biasa tidak melihat
     ketua = groups.get_role(user["id"], gid) == groups.ROLE_KETUA
     items = []
     if group.get("mode") == "arisan":

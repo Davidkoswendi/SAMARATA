@@ -7,7 +7,7 @@ NAMA = "Undian & Giliran"
 def group_menu(user, group):
     """Menu tambahan di dalam kelompok arisan: [(label, fungsi(user, group))].
     Opsi khusus ketua (jalankan undian, buka lelang) disembunyikan di dalam
-    menu bagi anggota biasa (TC49)."""
+    menu bagi anggota biasa ()."""
     if group.get("mode") != "arisan":
         return []
     return [

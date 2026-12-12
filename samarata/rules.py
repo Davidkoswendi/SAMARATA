@@ -1,4 +1,4 @@
-"""Aturan kelompok dan biaya administrasi (SKPL 3.1.1 e-f, TC16-TC22)."""
+"""Aturan kelompok dan iuran."""
 import re
 
 from . import db
@@ -6,7 +6,7 @@ from .groups import MAX_MEMBERS, ROLE_KETUA, _group, _member
 
 FEE_NOMINAL = "nominal"
 FEE_PERSEN = "persentase"
-PERIODS = ["Mingguan", "Dua Mingguan", "Bulanan"]  # asumsi: SKPL hanya menyebut "periode"
+PERIODS = ["Mingguan", "Dua Mingguan", "Bulanan"]  # Periode iuran yang didukung aplikasi.  hanya menyebut "periode"
 
 
 # ---------- helper format ----------
@@ -17,6 +17,7 @@ def parse_rupiah(text):
 
 
 def parse_percent(text):
+    """Menguraikan data untuk keperluan percent."""
     s = str(text or "").replace("%", "").replace(",", ".").strip()
     try:
         return float(s)
@@ -25,10 +26,12 @@ def parse_percent(text):
 
 
 def format_rupiah(n) -> str:
+    """Memformat data untuk rupiah."""
     return "Rp" + f"{int(n):,}".replace(",", ".")
 
 
 def describe_fee(fee) -> str:
+    """Menjalankan fungsi describe fee."""
     if not fee:
         return "Belum ditetapkan"
     if fee["type"] == FEE_NOMINAL:
@@ -37,7 +40,7 @@ def describe_fee(fee) -> str:
 
 
 def fee_amount(fee, received: int) -> int:
-    """Potongan biaya administrasi dari dana yang diterima (dipakai di TC41)."""
+    """Potongan biaya administrasi dari dana yang diterima (dipakai di )."""
     if not fee:
         return 0
     if fee["type"] == FEE_NOMINAL:
@@ -46,6 +49,7 @@ def fee_amount(fee, received: int) -> int:
 
 
 def _parse_fee(tipe, raw):
+    """Fungsi internal untuk mendukung parse fee."""
     if tipe == FEE_NOMINAL:
         v = parse_rupiah(raw)
         if v is None:
@@ -60,13 +64,14 @@ def _parse_fee(tipe, raw):
 
 
 def _teks(key, value):
+    """Fungsi internal untuk mendukung teks."""
     if value is None:
         return None
     return format_rupiah(value) if key == "iuran" else str(value)
 
 
 def _cek_ketua(data, user, group_id, aksi):
-    """Pesan error bila bukan ketua, else None. Penolakan dicatat (SKPL 3.2.5c)."""
+    """Pesan error bila bukan ketua, else None. Penolakan dicatat."""
     if _group(data, group_id) is None:
         return "Kelompok tidak ditemukan."
     m = _member(data, group_id, user["id"])
@@ -79,6 +84,7 @@ def _cek_ketua(data, user, group_id, aksi):
 
 
 def _ringkasan(g) -> dict:
+    """Fungsi internal untuk mendukung ringkasan."""
     r = g.get("rules") or {}
     return {
         "diatur": bool(r),
@@ -92,7 +98,7 @@ def _ringkasan(g) -> dict:
 
 def _apply_fee(g, tipe, value, user_id):
     """Biaya baru berlaku mulai putaran setelah putaran yang sudah selesai,
-    sehingga putaran yang telah selesai tidak berubah (SKPL 3.1.1f, TC22).
+    sehingga putaran yang telah selesai tidak berubah.
     Mengembalikan (berubah, entri_lama, entri_baru)."""
     hist = g.setdefault("fee_history", [])
     lama = hist[-1] if hist else None
@@ -109,6 +115,7 @@ def _apply_fee(g, tipe, value, user_id):
 
 
 def _log_fee(data, user_id, g, lama, baru):
+    """Fungsi internal untuk mendukung log fee."""
     db.add_log(data, user_id, "ATUR_BIAYA_ADMIN",
                f"Biaya administrasi kelompok '{g['name']}' "
                f"(berlaku mulai putaran {baru['from_round']})",
@@ -127,7 +134,7 @@ def get_rules(user, group_id):
 
 def set_rules(user, group_id, contribution, fee_type, fee_value,
               period, due_day, rounds):
-    """TC16. Mengembalikan (ok, pesan, ringkasan_aturan)."""
+    """. Mengembalikan hasil penyimpanan aturan beserta ringkasannya."""
     data = db.load()
     err = _cek_ketua(data, user, group_id, "mengubah aturan kelompok")
     if err:
@@ -187,7 +194,7 @@ def fee_for_round(group_id, round_no):
 
 def complete_round(user, group_id):
     """Menandai satu putaran selesai. Untuk sekarang dipanggil manual oleh ketua
-    (simulasi TC22); fitur undian/penyerahan dana nanti memanggil fungsi ini."""
+    (simulasi ); fitur undian/penyerahan dana nanti memanggil fungsi ini."""
     data = db.load()
     err = _cek_ketua(data, user, group_id, "menandai putaran selesai")
     if err:
@@ -203,9 +210,9 @@ def complete_round(user, group_id):
     return True, f"Putaran {g['completed_rounds']} ditandai selesai."
 
 
-# ---------- halaman undangan (TC20) ----------
+# ---------- halaman undangan () ----------
 def preview_invitation(user, text):
-    """Informasi kelompok + biaya administrasi SEBELUM calon anggota bergabung."""
+    """Mengambil informasi kelompok sebelum calon anggota bergabung."""
     token = (text or "").strip()
     if not token:
         return False, "Kode undangan wajib diisi.", None

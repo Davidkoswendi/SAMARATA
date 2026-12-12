@@ -1,4 +1,4 @@
-"""Log aktivitas: siapa mengubah apa dan kapan (SKPL 3.1.5c, TC61).
+"""Log aktivitas: siapa mengubah apa dan kapan.
 
 Tabel logs tidak menyimpan id kelompok, jadi kelompoknya ditentukan dari isi
 detail (id kelompok, nama kelompok, atau id transaksi/pertukaran/lelang).
@@ -43,6 +43,7 @@ _REF = {
 
 
 def _gids(data, lg):
+    """Fungsi internal untuk mendukung gids."""
     act, det = lg["action"], lg.get("detail") or ""
     if act in ("LOGIN", "REGISTER"):
         return set()

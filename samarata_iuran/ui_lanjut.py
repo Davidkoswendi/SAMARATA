@@ -8,6 +8,7 @@ from .ui import garis, tampil
 
 
 def _pilih_anggota(user, gid, judul="Pilih anggota"):
+    """Fungsi internal untuk mendukung pilih anggota."""
     anggota = pay.member_list(user, gid) or []
     for i, m in enumerate(anggota, 1):
         print(f"{i}. {m['email']} - {m['role']}")
@@ -18,8 +19,9 @@ def _pilih_anggota(user, gid, judul="Pilih anggota"):
     return None
 
 
-# ---------- TC33 ----------
+# ----------  ----------
 def menu_catat_atas_nama(user, group):
+    """Menangani menu catat atas nama."""
     gid = group["id"]
     garis()
     print(f"CATAT PEMBAYARAN ATAS NAMA ANGGOTA - {group['name']}")
@@ -36,8 +38,9 @@ def menu_catat_atas_nama(user, group):
     tampil(ok, pesan)
 
 
-# ---------- TC37 ----------
+# ----------  ----------
 def menu_denda(user, group):
+    """Menangani menu denda."""
     gid = group["id"]
     while True:
         garis()
@@ -88,8 +91,9 @@ def menu_denda(user, group):
             print("Pilihan tidak dikenal.")
 
 
-# ---------- TC34-TC36 ----------
+# ----------  ----------
 def menu_tabungan(user, group):
+    """Menangani menu tabungan."""
     gid = group["id"]
     while True:
         garis()
@@ -136,8 +140,9 @@ def menu_tabungan(user, group):
             print("Menu tidak tersedia.")
 
 
-# ---------- TC65-TC67 ----------
+# ----------  ----------
 def _cetak_transaksi(r):
+    """Fungsi internal untuk mendukung cetak transaksi."""
     baris = (f"#{r['id']} {r['kind'].upper()} putaran {r['round_no']} - "
              f"{r['email']} - {r['amount_text']} - {r['date_text']} - "
              f"{r['status'].upper()}")
@@ -151,6 +156,7 @@ def _cetak_transaksi(r):
 
 
 def _cetak_jejak(t):
+    """Fungsi internal untuk mendukung cetak jejak."""
     print(f"Jejak transaksi #{t['payment_id']}:")
     for e in t["chain"]:
         label = "ASLI" if e["kind"] != "koreksi" else "KOREKSI"
@@ -162,6 +168,7 @@ def _cetak_jejak(t):
 
 
 def _id_input(label):
+    """Fungsi internal untuk mendukung id input."""
     no = input(label).strip().lstrip("#")
     if no.isdigit():
         return int(no)
@@ -170,6 +177,7 @@ def _id_input(label):
 
 
 def menu_transaksi(user, group):
+    """Menangani menu transaksi."""
     gid = group["id"]
     while True:
         garis()
@@ -214,6 +222,7 @@ def menu_transaksi(user, group):
 
 
 def menu_keberatan_bendahara(user, group):
+    """Menangani menu keberatan bendahara."""
     gid = group["id"]
     while True:
         garis()

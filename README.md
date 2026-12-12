@@ -1,84 +1,67 @@
-# SAMARATA - Akun & Kelompok
-Fitur SKPL 3.1.1 (Pendaftaran, login, pengelolaan kelompok).
-
-## Fitur saat ini
-- Pendaftaran dan login (TC01-TC07)
-- Buat kelompok 4 jenis, undangan lewat kode/tautan/nomor HP, bergabung (TC08-TC15)
-- Aturan kelompok, biaya administrasi (nominal/persentase), tampil sebelum bergabung (TC16-TC22)
-
-## Menjalankan
-    python main.py
-
-## Tes
-    python -m unittest discover tests -v
-
-## Akun aktif
-Email / No. HP : 082114479342
-Kata sandi     : 12345678
-
-Email / No. HP : 08112205439
-Kata Sandi     : 12345678
-
-Email / No. HP : 08112275439 / rina@gmail.com
-Kata Sandi     : 12345678
-
-Email / No. HP : 08112225439 / budi@gmail.com
-Kata Sandi     : 12345678
-
-Email / No. HP : 08112295439 / siti@gmail.com
-Kata Sandi     : 12345678
-
-# SAMARATA - Iuran & Verifikasi
-Fitur SKPL 3.1.2 dan 3.1.6. Repo ini adalah plugin untuk `samarata-akun-kelompok`.
-
-## Pemasangan
-Letakkan folder ini **sejajar** dengan `samarata-akun-kelompok`, lalu jalankan
-`python main.py` dari repo tersebut. Menu iuran muncul otomatis di dalam kelompok.
-
-## Fitur saat ini
-- Konfirmasi pembayaran + unggah bukti JPG/PNG (TC23-TC27)
-- Verifikasi/tolak oleh bendahara, status pembayaran (TC28-TC32)
-- Pencatatan atas nama anggota (TC33), denda keterlambatan (TC37)
-- Tabungan: setoran, penarikan, saldo terhadap target (TC34-TC36)
-- Keberatan dan koreksi sebagai transaksi baru (TC65-TC67)
-
-## Tes
-    python -m unittest discover tests -v
-
-# SAMARATA - Undian & Giliran
-Fitur SKPL 3.1.3. Repo ini adalah plugin untuk `samarata-akun-kelompok`.
-
-## Pemasangan
-Letakkan folder ini **sejajar** dengan `samarata-akun-kelompok` (dan
-`samarata-iuran`), lalu jalankan `python main.py` dari repo inti.
-
-## Fitur
-- Undian acak hanya untuk anggota yang belum menang, hasil permanen (TC38-TC40)
-- Penyerahan dana dengan potongan biaya administrasi (TC41)
-- Mode urutan tetap (TC43), animasi undian (TC44)
-- Pertukaran giliran dengan persetujuan anggota tujuan dan ketua (TC45-TC46)
-- Lelang nomor urut (TC47-TC48), pembatasan peran ketua (TC49)
-
-## Tes
-    python -m unittest discover tests -v
-
 # SAMARATA
-Platform pencatatan arisan dan tabungan bersama (versi terminal Python).
 
-## Struktur
-- `samarata/`          inti: akun, kelompok, undangan, aturan (SKPL 3.1.1)
-- `samarata_iuran/`    iuran, verifikasi, tabungan, keberatan (SKPL 3.1.2, 3.1.6)
-- `samarata_undian/`   undian, giliran, pertukaran, lelang (SKPL 3.1.3)
-- `samarata_laporan/`  pengingat, notifikasi, dasbor, riwayat, log, ekspor (SKPL 3.1.4-3.1.5)
-- `tests/`             tes otomatis
+Aplikasi terminal Python untuk mengelola kelompok arisan dan tabungan bersama.
+Data disimpan dalam JSON dan fitur dipuat sebagai plugin lokal.
 
-Fitur tambahan dimuat otomatis oleh `samarata/plugins.py`.
+## Fitur Aktif
+
+- Pendaftaran dan login pengguna dengan hash kata sandi.
+- Pembentukan kelompok Arisan atau Tabungan.
+- Undangan anggota melalui kode atau tautan.
+- Pengaturan iuran, periode, jatuh tempo, dan jumlah putaran.
+- Konfirmasi, verifikasi, penolakan, riwayat, dan koreksi pembayaran.
+- Pencatatan pembayaran atas nama anggota oleh bendahara atau ketua.
+- Tabungan dengan target, setoran, penarikan, dan ringkasan saldo.
+- Denda otomatis dengan masa tenggang serta denda manual per anggota.
+- Undian acak atau urutan tetap, pertukaran giliran, dan lelang.
+- Dasbor, riwayat transaksi, aktivitas, dan notifikasi dalam aplikasi.
+
+## Struktur Modul
+
+- `main.py`: menu terminal utama dan alur penggunaan aplikasi.
+- `samarata/`: akun, penyimpanan JSON, kelompok, undangan, dan aturan dasar.
+- `samarata_iuran/`: iuran, pembayaran, tabungan, denda, dan keberatan.
+- `samarata_undian/`: undian, giliran, pertukaran giliran, penyerahan dana, dan lelang.
+- `samarata_laporan/`: dasbor, riwayat transaksi, log aktivitas, dan notifikasi.
+- `tests/`: pengujian unit untuk setiap area fitur.
+- `data/samarata.json`: database JSON runtime.
+
+## Pemeliharaan Kode
+
+Setiap fungsi memiliki docstring yang menjelaskan tujuan singkatnya. Nama internal
+yang diawali `_` umumnya merupakan fungsi pembantu untuk validasi, penyimpanan,
+atau pemrosesan data.
+
+Saat menambah fungsi baru:
+
+1. Tambahkan docstring ringkas yang menjelaskan tujuan dan perilaku fungsi.
+2. Pertahankan pemisahan tanggung jawab antara modul data, aturan bisnis, dan UI.
+3. Tambahkan atau perbarui test case pada folder `tests/`.
+4. Jalankan seluruh tes sebelum perubahan dianggap selesai.
 
 ## Persiapan
-    pip install -r requirements.txt
+
+```powershell
+python -m pip install -r requirements.txt
+```
 
 ## Menjalankan
-    python main.py
 
-## Tes
-    python -m unittest discover tests -v
+```powershell
+python main.py
+```
+
+## Pengujian
+
+```powershell
+python -m unittest discover tests -v
+```
+
+## Penyimpanan Data
+
+Database default ada di `data/samarata.json`. Untuk memakai database JSON lain
+atau database sementara saat pengujian, set variabel lingkungan:
+
+```powershell
+$env:SAMARATA_DB = "C:\path\to\database.json"
+```

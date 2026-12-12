@@ -11,12 +11,12 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from samarata import auth, db, groups, rules  # noqa: E402
-from samarata_iuran import payments as pay  # noqa: E402
-from samarata_iuran import savings  # noqa: E402
-from samarata_laporan import (activity, dashboard, history, notify,  # noqa: E402
+from samarata import auth, db, groups, rules
+from samarata_iuran import payments as pay
+from samarata_iuran import savings
+from samarata_laporan import (activity, dashboard, history, notify,
                               report)
-from samarata_undian import auction, draws, exchange, payout  # noqa: E402
+from samarata_undian import auction, draws, exchange, payout
 
 class TestLaporan(unittest.TestCase):
     @classmethod

@@ -23,8 +23,8 @@ def _cari_core():
 for p in (ROOT, _cari_core()):
     sys.path.insert(0, str(p))
 
-from samarata import auth, db, groups, rules  # noqa: E402
-from samarata_iuran import payments as pay  # noqa: E402
+from samarata import auth, db, groups, rules
+from samarata_iuran import payments as pay
 
 JPG = b"\xff\xd8\xff\xe0" + b"0" * 100
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 100

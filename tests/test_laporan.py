@@ -18,14 +18,6 @@ from samarata_laporan import (activity, dashboard, history, notify,  # noqa: E40
                               report)
 from samarata_undian import auction, draws, exchange, payout  # noqa: E402
 
-try:
-    import openpyxl
-    import reportlab  # noqa: F401
-    ADA_LIB = True
-except ImportError:
-    ADA_LIB = False
-
-
 class TestLaporan(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

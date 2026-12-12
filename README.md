@@ -39,11 +39,9 @@ Saat menambah fungsi baru:
 3. Tambahkan atau perbarui test case pada folder `tests/`.
 4. Jalankan seluruh tes sebelum perubahan dianggap selesai.
 
-## Persiapan
+## Persyaratan
 
-```powershell
-python -m pip install -r requirements.txt
-```
+- Python 3.10 atau lebih baru.
 
 ## Menjalankan
 

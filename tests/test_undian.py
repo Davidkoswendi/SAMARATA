@@ -23,9 +23,9 @@ def _cari_core():
 for p in (ROOT, _cari_core()):
     sys.path.insert(0, str(p))
 
-from samarata import auth, db, groups, rules  # noqa: E402
-from samarata_undian import auction, draws, exchange, payout  # noqa: E402
-from samarata_undian import common as c  # noqa: E402
+from samarata import auth, db, groups, rules
+from samarata_undian import auction, draws, exchange, payout
+from samarata_undian import common as c
 
 
 class TestUndian(unittest.TestCase):

@@ -22,9 +22,9 @@ def _cari_core():
 for p in (ROOT, _cari_core()):
     sys.path.insert(0, str(p))
 
-from samarata import auth, db, groups, rules  # noqa: E402
-from samarata_iuran import objections, savings, treasury  # noqa: E402
-from samarata_iuran import payments as pay  # noqa: E402
+from samarata import auth, db, groups, rules
+from samarata_iuran import objections, savings, treasury
+from samarata_iuran import payments as pay
 
 
 class TestLanjutan(unittest.TestCase):

@@ -24,8 +24,9 @@ for p in (ROOT, _cari_core()):
     sys.path.insert(0, str(p))
 
 from samarata import auth, db, groups, rules
-from samarata_undian import auction, draws, exchange, payout
+from samarata_undian import auction, draws, exchange, payout, ui
 from samarata_undian import common as c
+from unittest.mock import patch
 
 
 class TestUndian(unittest.TestCase):
@@ -274,6 +275,23 @@ class TestUndian(unittest.TestCase):
                                         [ids[0], ids[0], ids[1], ids[2]])[0])
         self.assertFalse(draws.set_mode(self.rina, self.gid, "acak")[0])
         self.assertFalse(draws.set_mode(self.rina, self.tid, c.MODE_TETAP, [1])[0])
+
+    def test_atur_nomor_giliran_setelah_anggota_bergabung(self):
+        """Ketua dapat menetapkan ulang urutan sebelum putaran pertama."""
+        _, _, group = groups.create_group(self.rina, "Arisan Baru", "Arisan")
+        self.assertTrue(draws.set_mode(
+            self.rina, group["id"], c.MODE_TETAP, [self.rina["id"]])[0])
+        code = groups.invite_by_code(self.rina, group["id"])[2]
+        self.assertTrue(groups.join(self.budi, code)[0])
+        self.assertTrue(groups.join(self.siti, code)[0])
+
+        with patch("builtins.input", side_effect=["2", "1", "2"]):
+            ui.menu_atur_urutan(self.rina, group)
+
+        order = next(g for g in db.load()["groups"]
+                     if g["id"] == group["id"])["turn_order"]
+        self.assertEqual(order, [self.budi["id"], self.rina["id"],
+                                 self.siti["id"]])
 
     def test_43_terkunci_setelah_berjalan(self):
         """Menjalankan pengujian untuk skenario terkunci setelah berjalan."""

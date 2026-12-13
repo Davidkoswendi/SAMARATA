@@ -74,6 +74,41 @@ def menu_jalankan_undian(user, group):
     tampil(True, pesan)
 
 
+def menu_atur_urutan(user, group):
+    """Ketua menyusun ulang nomor giliran sebelum putaran pertama."""
+    gid = group["id"]
+    o = draws.overview(user, gid)
+    if o is None:
+        print("Anda bukan anggota kelompok ini.")
+        return
+    if not _ketua(user, gid):
+        tampil(False, "Hanya ketua yang dapat mengatur nomor giliran.")
+        return
+    if o["mode"] != c.MODE_TETAP:
+        tampil(False, "Pengaturan nomor hanya tersedia untuk mode urutan tetap.")
+        return
+    if o["round"] > 1:
+        tampil(False, "Nomor giliran tidak dapat diubah setelah putaran berjalan.")
+        return
+
+    sisa = draws.members(user, gid) or []
+    urutan = []
+    while sisa:
+        print(f"\nPilih anggota untuk nomor giliran {len(urutan) + 1}:")
+        for i, anggota in enumerate(sisa, 1):
+            print(f"{i}. {anggota['email']} - {anggota['role']}")
+        pilihan = input("Nomor anggota (0 untuk batal): ").strip()
+        if pilihan == "0":
+            print("Pengaturan dibatalkan.")
+            return
+        if not pilihan.isdigit() or not 1 <= int(pilihan) <= len(sisa):
+            print("Nomor tidak valid.")
+            continue
+        urutan.append(sisa.pop(int(pilihan) - 1)["user_id"])
+
+    tampil(*draws.set_mode(user, gid, c.MODE_TETAP, urutan))
+
+
 def menu_riwayat_undian(user, group):
     """Menangani menu riwayat undian."""
     gid = group["id"]
@@ -158,6 +193,8 @@ def menu_giliran(user, group):
         if ketua:  # : anggota biasa tidak melihat menu ini
             print("3. Jalankan Undian")
             print("4. Catat Penyerahan Dana")
+            if o["mode"] == c.MODE_TETAP and o["round"] == 1:
+                print("5. Atur Nomor Giliran")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
         if pil == "1":
@@ -168,6 +205,9 @@ def menu_giliran(user, group):
             menu_jalankan_undian(user, group)
         elif pil == "4" and ketua:
             menu_penyerahan(user, group)
+        elif (pil == "5" and ketua and o["mode"] == c.MODE_TETAP
+              and o["round"] == 1):
+            menu_atur_urutan(user, group)
         elif pil == "0":
             return
         else:

@@ -13,6 +13,13 @@
       "email": "davidk@gmail.com",
       "password_hash": "b1ca0a3b2e01615c37253f94da82dae6$3372fcb9f0e17922af336e07dddb70f660f7e3a4fd5b705e6ce6458b2c6cb45e",
       "created_at": "2026-12-12 22:01:27"
+    },
+    {
+      "id": 3,
+      "phone": "082114479341",
+      "email": "bala123@gmail.com",
+      "password_hash": "db935c8d2b67abdc182de88b02778b85$4cb73f64017e420d9351a77863e4e1877a047fada8bc1d08528d821f61d4b91f",
+      "created_at": "2026-12-13 08:55:22"
     }
   ],
   "groups": [
@@ -31,7 +38,13 @@
       },
       "turn_order": [],
       "turn_mode": "undian",
-      "completed_rounds": 1
+      "completed_rounds": 2,
+      "late_fee": {
+        "enabled": false,
+        "amount": 20000,
+        "grace_days": 3,
+        "manual_fines": {}
+      }
     },
     {
       "id": 2,
@@ -47,6 +60,44 @@
         "due_day": 1,
         "rounds": 1
       }
+    },
+    {
+      "id": 3,
+      "name": "apaweh",
+      "type": "Arisan",
+      "mode": "arisan",
+      "owner_id": 3,
+      "created_at": "2026-12-13 08:55:57",
+      "rules": {
+        "iuran": 9000000,
+        "period": "Mingguan",
+        "due_day": 6,
+        "rounds": 2
+      },
+      "turn_order": [
+        3
+      ],
+      "turn_mode": "urutan_tetap"
+    },
+    {
+      "id": 4,
+      "name": "Arisan gacor",
+      "type": "Arisan",
+      "mode": "arisan",
+      "owner_id": 1,
+      "created_at": "2026-12-13 09:12:05",
+      "rules": {
+        "iuran": 100000,
+        "period": "Bulanan",
+        "due_day": 5,
+        "rounds": 3
+      },
+      "turn_order": [
+        1,
+        3,
+        2
+      ],
+      "turn_mode": "urutan_tetap"
     }
   ],
   "members": [
@@ -70,6 +121,48 @@
       "user_id": 1,
       "role": "anggota",
       "joined_at": "2026-12-12 22:07:08"
+    },
+    {
+      "id": 4,
+      "group_id": 1,
+      "user_id": 2,
+      "role": "anggota",
+      "joined_at": "2026-12-12 23:47:52"
+    },
+    {
+      "id": 5,
+      "group_id": 3,
+      "user_id": 3,
+      "role": "ketua",
+      "joined_at": "2026-12-13 08:55:57"
+    },
+    {
+      "id": 6,
+      "group_id": 3,
+      "user_id": 2,
+      "role": "anggota",
+      "joined_at": "2026-12-13 09:08:21"
+    },
+    {
+      "id": 7,
+      "group_id": 4,
+      "user_id": 1,
+      "role": "ketua",
+      "joined_at": "2026-12-13 09:12:05"
+    },
+    {
+      "id": 8,
+      "group_id": 4,
+      "user_id": 2,
+      "role": "anggota",
+      "joined_at": "2026-12-13 09:16:43"
+    },
+    {
+      "id": 9,
+      "group_id": 4,
+      "user_id": 3,
+      "role": "anggota",
+      "joined_at": "2026-12-13 09:17:29"
     }
   ],
   "invitations": [
@@ -102,15 +195,210 @@
       "status": "aktif",
       "created_by": 1,
       "created_at": "2026-12-12 22:29:08"
+    },
+    {
+      "id": 4,
+      "group_id": 3,
+      "kind": "code",
+      "code": "YWKT56",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 3,
+      "created_at": "2026-12-13 08:58:18"
+    },
+    {
+      "id": 5,
+      "group_id": 4,
+      "kind": "code",
+      "code": "3D9BYF",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 1,
+      "created_at": "2026-12-13 09:13:54"
     }
   ],
-  "payments": [],
+  "payments": [
+    {
+      "id": 1,
+      "group_id": 1,
+      "user_id": 1,
+      "round_no": 2,
+      "amount": 100000,
+      "expected": 100000,
+      "paid_date": "2026-12-12",
+      "method": "Transfer bank",
+      "proof": null,
+      "status": "lunas",
+      "recorded_by": null,
+      "kind": "iuran",
+      "fine": 0,
+      "decided_by": 1,
+      "decided_at": "2026-12-12 23:34:19",
+      "reject_reason": null,
+      "created_at": "2026-12-12 23:20:24"
+    }
+  ],
   "savings": [],
-  "draws": [],
-  "swaps": [],
-  "auctions": [],
-  "notifications": [],
-  "objections": [],
+  "draws": [
+    {
+      "id": 1,
+      "group_id": 1,
+      "round_no": 2,
+      "winner_id": 2,
+      "participants": [
+        1,
+        2
+      ],
+      "display": "biasa",
+      "by": 1,
+      "time": "2026-12-12 23:59:51",
+      "digest": "c9c9958b263bd1d9357a6c8e96f229ff44a500ac662622dfa2488f2e52ea1896"
+    }
+  ],
+  "swaps": [
+    {
+      "id": 1,
+      "group_id": 4,
+      "a_id": 1,
+      "b_id": 2,
+      "a_slot": 1,
+      "b_slot": 3,
+      "status": "dibatalkan",
+      "created_at": "2026-12-13 10:05:34",
+      "b_at": "2026-12-13 10:10:15",
+      "decided_by": 1,
+      "decided_at": "2026-12-13 10:12:29",
+      "note": "dibatalkan pengaju"
+    }
+  ],
+  "auctions": [
+    {
+      "id": 1,
+      "group_id": 4,
+      "slot": 1,
+      "holder_id": 1,
+      "status": "dibatalkan",
+      "bids": [],
+      "opened_by": 1,
+      "opened_at": "2026-12-13 10:25:13",
+      "closed_at": "2026-12-13 10:37:11",
+      "result": null,
+      "digest": "7b7666d6b7cb7f8add5f456347671e33a3c7958ef21e5ea6db9cd28578e64ac4"
+    }
+  ],
+  "notifications": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "to_phone": "08112205439",
+      "group_id": 1,
+      "kind": "pembayaran_masuk",
+      "key": "masuk:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Pembayaran masuk di 'Arisan gacor': sinta26@gmail.com melaporkan Rp100.000 (putaran 2). Mohon diverifikasi.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-12 23:20:25"
+    },
+    {
+      "id": 2,
+      "user_id": 1,
+      "to_phone": "08112205439",
+      "group_id": 1,
+      "kind": "pembayaran_diverifikasi",
+      "key": "verif:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Pembayaran Anda Rp100.000 untuk putaran 2 di 'Arisan gacor' telah diverifikasi (lunas).",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-12 23:34:19"
+    },
+    {
+      "id": 3,
+      "user_id": 1,
+      "to_phone": "08112205439",
+      "group_id": 1,
+      "kind": "undian_selesai",
+      "key": "undian:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Undian putaran 2 'Arisan gacor' selesai. Pemenang: davidk@gmail.com. Giliran berikutnya: davidk@gmail.com menerima dana putaran 2.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-13 00:04:33"
+    },
+    {
+      "id": 4,
+      "user_id": 2,
+      "to_phone": "082114479342",
+      "group_id": 1,
+      "kind": "undian_selesai",
+      "key": "undian:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Undian putaran 2 'Arisan gacor' selesai. Pemenang: davidk@gmail.com. Giliran berikutnya: davidk@gmail.com menerima dana putaran 2.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": false,
+      "sent_on": null,
+      "created_at": "2026-12-13 00:04:33"
+    },
+    {
+      "id": 5,
+      "user_id": 1,
+      "to_phone": "08112205439",
+      "group_id": 1,
+      "kind": "dana_diserahkan",
+      "key": "serah:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Dana putaran 2 'Arisan gacor' diserahkan kepada davidk@gmail.com (bersih Rp100.000). Giliran berikutnya ditentukan lewat undian putaran 3.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-13 00:04:33"
+    },
+    {
+      "id": 6,
+      "user_id": 2,
+      "to_phone": "082114479342",
+      "group_id": 1,
+      "kind": "dana_diserahkan",
+      "key": "serah:1",
+      "channel": "whatsapp (simulasi)",
+      "message": "Dana putaran 2 'Arisan gacor' diserahkan kepada davidk@gmail.com (bersih Rp100.000). Giliran berikutnya ditentukan lewat undian putaran 3.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": false,
+      "sent_on": null,
+      "created_at": "2026-12-13 00:04:33"
+    }
+  ],
+  "objections": [
+    {
+      "id": 1,
+      "group_id": 1,
+      "payment_id": 1,
+      "user_id": 2,
+      "reason": "j",
+      "status": "terbuka",
+      "created_at": "2026-12-13 00:10:23",
+      "resolved_by": null,
+      "resolved_at": null,
+      "correction_id": null,
+      "resolution_note": null
+    }
+  ],
   "logs": [
     {
       "id": 1,
@@ -354,14 +642,567 @@
       "old": null,
       "new": null,
       "time": "2026-12-12 22:46:11"
+    },
+    {
+      "id": 28,
+      "actor_id": 1,
+      "action": "KONFIRMASI_PEMBAYARAN",
+      "detail": "Putaran 2 kelompok 'Arisan gacor': Rp100.000 via Transfer bank",
+      "old": null,
+      "new": "menunggu verifikasi",
+      "time": "2026-12-12 23:20:24"
+    },
+    {
+      "id": 29,
+      "actor_id": 1,
+      "action": "VERIFIKASI_PEMBAYARAN",
+      "detail": "Pembayaran #1 putaran 2",
+      "old": "menunggu verifikasi",
+      "new": "lunas",
+      "time": "2026-12-12 23:34:19"
+    },
+    {
+      "id": 30,
+      "actor_id": 1,
+      "action": "ATUR_DENDA",
+      "detail": "Denda keterlambatan kelompok 'Arisan gacor'",
+      "old": "Nonaktif",
+      "new": "Aktif: Rp20.000 per keterlambatan",
+      "time": "2026-12-12 23:42:55"
+    },
+    {
+      "id": 31,
+      "actor_id": 1,
+      "action": "ATUR_DENDA",
+      "detail": "Denda keterlambatan kelompok 'Arisan gacor'",
+      "old": "Aktif: Rp20.000 per keterlambatan",
+      "new": "Nonaktif",
+      "time": "2026-12-12 23:43:03"
+    },
+    {
+      "id": 32,
+      "actor_id": 1,
+      "action": "HAPUS_DENDA_MANUAL",
+      "detail": "Denda manual kelompok 'Arisan gacor': Semua denda manual dibebaskan.",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 23:43:21"
+    },
+    {
+      "id": 33,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 23:45:29"
+    },
+    {
+      "id": 34,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 23:46:20"
+    },
+    {
+      "id": 35,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 23:47:47"
+    },
+    {
+      "id": 36,
+      "actor_id": 2,
+      "action": "GABUNG_KELOMPOK",
+      "detail": "Bergabung ke 'Arisan gacor' lewat code",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 23:47:52"
+    },
+    {
+      "id": 37,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-12 23:48:06"
+    },
+    {
+      "id": 38,
+      "actor_id": 1,
+      "action": "ATUR_BENDAHARA",
+      "detail": "Anggota #2 di kelompok 'Arisan gacor'",
+      "old": "anggota",
+      "new": "bendahara",
+      "time": "2026-12-12 23:48:28"
+    },
+    {
+      "id": 39,
+      "actor_id": 1,
+      "action": "ATUR_BENDAHARA",
+      "detail": "Anggota #2 di kelompok 'Arisan gacor'",
+      "old": "bendahara",
+      "new": "anggota",
+      "time": "2026-12-12 23:48:35"
+    },
+    {
+      "id": 40,
+      "actor_id": 1,
+      "action": "UNDIAN",
+      "detail": "Undian putaran 2 kelompok 'Arisan gacor': 2 peserta, pemenang davidk@gmail.com",
+      "old": null,
+      "new": "davidk@gmail.com",
+      "time": "2026-12-12 23:59:51"
+    },
+    {
+      "id": 41,
+      "actor_id": 1,
+      "action": "PENYERAHAN_DANA",
+      "detail": "Putaran 2 kelompok 'Arisan gacor' kepada davidk@gmail.com: dana Rp100.000, bersih Rp100.000",
+      "old": null,
+      "new": "Rp100.000",
+      "time": "2026-12-13 00:00:25"
+    },
+    {
+      "id": 42,
+      "actor_id": 1,
+      "action": "PUTARAN_SELESAI",
+      "detail": "Putaran 2 kelompok 'Arisan gacor' selesai",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 00:00:25"
+    },
+    {
+      "id": 43,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 00:09:44"
+    },
+    {
+      "id": 44,
+      "actor_id": 2,
+      "action": "AJUKAN_KEBERATAN",
+      "detail": "Keberatan atas transaksi #1: j",
+      "old": "Rp100.000",
+      "new": null,
+      "time": "2026-12-13 00:10:23"
+    },
+    {
+      "id": 45,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 08:39:16"
+    },
+    {
+      "id": 46,
+      "actor_id": 3,
+      "action": "REGISTER",
+      "detail": "Akun baru: bala123@gmail.com",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 08:55:22"
+    },
+    {
+      "id": 47,
+      "actor_id": 3,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 08:55:33"
+    },
+    {
+      "id": 48,
+      "actor_id": 3,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok 'apaweh' (Arisan)",
+      "old": null,
+      "new": "apaweh",
+      "time": "2026-12-13 08:55:57"
+    },
+    {
+      "id": 49,
+      "actor_id": 3,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Nominal iuran kelompok 'apaweh'",
+      "old": null,
+      "new": "Rp9.000.000",
+      "time": "2026-12-13 08:55:57"
+    },
+    {
+      "id": 50,
+      "actor_id": 3,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Periode kelompok 'apaweh'",
+      "old": null,
+      "new": "Mingguan",
+      "time": "2026-12-13 08:55:57"
+    },
+    {
+      "id": 51,
+      "actor_id": 3,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Tanggal jatuh tempo kelompok 'apaweh'",
+      "old": null,
+      "new": "6",
+      "time": "2026-12-13 08:55:57"
+    },
+    {
+      "id": 52,
+      "actor_id": 3,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Jumlah putaran kelompok 'apaweh'",
+      "old": null,
+      "new": "2",
+      "time": "2026-12-13 08:55:57"
+    },
+    {
+      "id": 53,
+      "actor_id": 3,
+      "action": "ATUR_MODE_GILIRAN",
+      "detail": "Mode giliran kelompok 'apaweh'",
+      "old": "Undian Acak",
+      "new": "Urutan Tetap",
+      "time": "2026-12-13 08:55:57"
+    },
+    {
+      "id": 54,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 08:57:57"
+    },
+    {
+      "id": 55,
+      "actor_id": 3,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 08:58:13"
+    },
+    {
+      "id": 56,
+      "actor_id": 3,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Kode undangan untuk kelompok #3",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 08:58:18"
+    },
+    {
+      "id": 57,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:06:30"
+    },
+    {
+      "id": 58,
+      "actor_id": 3,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:07:40"
+    },
+    {
+      "id": 59,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:08:09"
+    },
+    {
+      "id": 60,
+      "actor_id": 2,
+      "action": "GABUNG_KELOMPOK",
+      "detail": "Bergabung ke 'apaweh' lewat code",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:08:21"
+    },
+    {
+      "id": 61,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:10:54"
+    },
+    {
+      "id": 62,
+      "actor_id": 1,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok 'Arisan gacor' (Arisan)",
+      "old": null,
+      "new": "Arisan gacor",
+      "time": "2026-12-13 09:12:05"
+    },
+    {
+      "id": 63,
+      "actor_id": 1,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Nominal iuran kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "Rp100.000",
+      "time": "2026-12-13 09:12:05"
+    },
+    {
+      "id": 64,
+      "actor_id": 1,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Periode kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "Bulanan",
+      "time": "2026-12-13 09:12:05"
+    },
+    {
+      "id": 65,
+      "actor_id": 1,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Tanggal jatuh tempo kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "5",
+      "time": "2026-12-13 09:12:05"
+    },
+    {
+      "id": 66,
+      "actor_id": 1,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Jumlah putaran kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "3",
+      "time": "2026-12-13 09:12:05"
+    },
+    {
+      "id": 67,
+      "actor_id": 1,
+      "action": "ATUR_MODE_GILIRAN",
+      "detail": "Mode giliran kelompok 'Arisan gacor'",
+      "old": "Undian Acak",
+      "new": "Urutan Tetap",
+      "time": "2026-12-13 09:12:05"
+    },
+    {
+      "id": 68,
+      "actor_id": 1,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Kode undangan untuk kelompok #4",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:13:54"
+    },
+    {
+      "id": 69,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:14:46"
+    },
+    {
+      "id": 70,
+      "actor_id": 2,
+      "action": "GABUNG_KELOMPOK",
+      "detail": "Bergabung ke 'Arisan gacor' lewat code",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:16:43"
+    },
+    {
+      "id": 71,
+      "actor_id": 3,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:17:19"
+    },
+    {
+      "id": 72,
+      "actor_id": 3,
+      "action": "GABUNG_KELOMPOK",
+      "detail": "Bergabung ke 'Arisan gacor' lewat code",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:17:29"
+    },
+    {
+      "id": 73,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:18:50"
+    },
+    {
+      "id": 74,
+      "actor_id": 3,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:26:56"
+    },
+    {
+      "id": 75,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 09:38:57"
+    },
+    {
+      "id": 76,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 10:03:10"
+    },
+    {
+      "id": 77,
+      "actor_id": 1,
+      "action": "ATUR_MODE_GILIRAN",
+      "detail": "Mode giliran kelompok 'Arisan gacor'",
+      "old": "Urutan Tetap",
+      "new": "Urutan Tetap",
+      "time": "2026-12-13 10:04:39"
+    },
+    {
+      "id": 78,
+      "actor_id": 1,
+      "action": "AJUKAN_TUKAR_GILIRAN",
+      "detail": "sinta26@gmail.com (giliran 1) dengan davidk@gmail.com (giliran 3)",
+      "old": null,
+      "new": "menunggu anggota",
+      "time": "2026-12-13 10:05:34"
+    },
+    {
+      "id": 79,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 10:09:42"
+    },
+    {
+      "id": 80,
+      "actor_id": 2,
+      "action": "SETUJUI_TUKAR_GILIRAN",
+      "detail": "Pertukaran #1",
+      "old": "menunggu anggota",
+      "new": "menunggu ketua",
+      "time": "2026-12-13 10:10:15"
+    },
+    {
+      "id": 81,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 10:11:56"
+    },
+    {
+      "id": 82,
+      "actor_id": 1,
+      "action": "BATAL_TUKAR_GILIRAN",
+      "detail": "Pertukaran #1",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 10:12:29"
+    },
+    {
+      "id": 83,
+      "actor_id": 1,
+      "action": "BUKA_LELANG",
+      "detail": "Lelang nomor urut 1 (pemegang sinta26@gmail.com) kelompok 'Arisan gacor'",
+      "old": null,
+      "new": "terbuka",
+      "time": "2026-12-13 10:25:13"
+    },
+    {
+      "id": 84,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 10:27:45"
+    },
+    {
+      "id": 85,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-13 10:28:36"
+    },
+    {
+      "id": 86,
+      "actor_id": 1,
+      "action": "BATAL_LELANG",
+      "detail": "Lelang nomor urut 1 dibatalkan",
+      "old": "terbuka",
+      "new": "dibatalkan",
+      "time": "2026-12-13 10:37:11"
     }
   ],
-  "handovers": [],
+  "handovers": [
+    {
+      "id": 1,
+      "group_id": 1,
+      "round_no": 2,
+      "recipient_id": 2,
+      "collected": 100000,
+      "fee_text": "Tidak diterapkan",
+      "fee_amount": 0,
+      "net": 100000,
+      "paid_count": 1,
+      "member_count": 2,
+      "recorded_by": 1,
+      "time": "2026-12-13 00:00:25"
+    }
+  ],
   "counters": {
-    "users": 2,
-    "logs": 27,
-    "groups": 2,
-    "members": 3,
-    "invitations": 3
+    "users": 3,
+    "logs": 86,
+    "groups": 4,
+    "members": 9,
+    "invitations": 5,
+    "payments": 1,
+    "notifications": 6,
+    "draws": 1,
+    "handovers": 1,
+    "objections": 1,
+    "swaps": 1,
+    "auctions": 1
   }
 }

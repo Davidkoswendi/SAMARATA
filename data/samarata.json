@@ -108,8 +108,8 @@
       },
       "turn_order": [
         1,
-        3,
-        2
+        2,
+        3
       ],
       "turn_mode": "urutan_tetap"
     },
@@ -1833,6 +1833,42 @@
       "old": null,
       "new": "dapid@gmail.com",
       "time": "2026-12-14 16:32:04"
+    },
+    {
+      "id": 126,
+      "actor_id": 5,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 16:45:26"
+    },
+    {
+      "id": 127,
+      "actor_id": 2,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 16:48:00"
+    },
+    {
+      "id": 128,
+      "actor_id": 1,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 16:49:43"
+    },
+    {
+      "id": 129,
+      "actor_id": 1,
+      "action": "ATUR_MODE_GILIRAN",
+      "detail": "Mode giliran kelompok 'Arisan gacor'",
+      "old": "Urutan Tetap",
+      "new": "Urutan Tetap",
+      "time": "2026-12-14 16:51:30"
     }
   ],
   "handovers": [
@@ -1853,7 +1889,7 @@
   ],
   "counters": {
     "users": 5,
-    "logs": 125,
+    "logs": 129,
     "groups": 6,
     "members": 11,
     "invitations": 9,

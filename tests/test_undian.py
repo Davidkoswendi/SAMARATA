@@ -3,6 +3,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +28,7 @@ for p in (ROOT, _cari_core()):
 from samarata import auth, db, groups, rules
 from samarata_undian import auction, draws, exchange, payout, ui
 from samarata_undian import common as c
+from samarata_undian import plugin
 from unittest.mock import patch
 
 
@@ -107,6 +110,34 @@ class TestUndian(unittest.TestCase):
     def id_semua(self):
         """Menjalankan fungsi id semua."""
         return [u["id"] for u in self.semua]
+
+    def test_menu_plugin_sesuai_mode(self):
+        labels_acak = [label for label, _ in plugin.group_menu(
+            self.rina, self.grup())]
+        self.assertIn("Giliran dan Undian", labels_acak)
+        self.assertNotIn("Tukar Giliran", labels_acak)
+        self.assertNotIn("Lelang Nomor Urut", labels_acak)
+
+        self.tetap(self.semua)
+        labels_tetap = [label for label, _ in plugin.group_menu(
+            self.rina, self.grup())]
+        self.assertIn("Giliran Urutan Tetap", labels_tetap)
+        self.assertIn("Tukar Giliran", labels_tetap)
+        self.assertIn("Lelang Nomor Urut", labels_tetap)
+
+    def test_menu_urutan_tetap_tidak_menampilkan_undian(self):
+        """Menu urutan tetap tidak menampilkan opsi undian."""
+        self.tetap(self.semua)
+        output = StringIO()
+        with patch("builtins.input", return_value="0"), \
+                redirect_stdout(output):
+            ui.menu_giliran(
+                self.rina, {"id": self.gid, "name": "Arisan Keluarga"})
+
+        teks = output.getvalue()
+        self.assertNotIn("Riwayat Hasil Undian", teks)
+        self.assertNotIn("Jalankan Undian", teks)
+        self.assertIn("Riwayat Penerima Dana", teks)
 
     
     def test_38_undian_acak(self):

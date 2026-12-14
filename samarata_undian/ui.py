@@ -181,35 +181,33 @@ def menu_giliran(user, group):
     gid = group["id"]
     while True:
         garis()
-        print(f"GILIRAN DAN UNDIAN - {group['name']}")
         o = draws.overview(user, gid)
         if o is None:
             print("Anda bukan anggota kelompok ini.")
             return
+        acak = o["mode"] != c.MODE_TETAP
+        judul = "GILIRAN DAN UNDIAN" if acak else "GILIRAN URUTAN TETAP"
+        print(f"{judul} - {group['name']}")
         cetak_overview(o)
         ketua = _ketua(user, gid)
-        print("\n1. Riwayat Hasil Undian")
-        print("2. Riwayat Penerima Dana")
-        if ketua:  # : anggota biasa tidak melihat menu ini
-            print("3. Jalankan Undian")
-            print("4. Catat Penyerahan Dana")
-            if o["mode"] == c.MODE_TETAP and o["round"] == 1:
-                print("5. Atur Nomor Giliran")
+        items = []
+        if acak:
+            items.append(("Riwayat Hasil Undian", menu_riwayat_undian))
+        items.append(("Riwayat Penerima Dana", menu_riwayat_penerima))
+        if ketua:
+            if acak:
+                items.append(("Jalankan Undian", menu_jalankan_undian))
+            items.append(("Catat Penyerahan Dana", menu_penyerahan))
+            if not acak and o["round"] == 1:
+                items.append(("Atur Nomor Giliran", menu_atur_urutan))
+        for nomor, (label, _) in enumerate(items, 1):
+            print(f"{nomor}. {label}")
         print("0. Kembali")
         pil = input("Pilih menu: ").strip()
-        if pil == "1":
-            menu_riwayat_undian(user, group)
-        elif pil == "2":
-            menu_riwayat_penerima(user, group)
-        elif pil == "3" and ketua:
-            menu_jalankan_undian(user, group)
-        elif pil == "4" and ketua:
-            menu_penyerahan(user, group)
-        elif (pil == "5" and ketua and o["mode"] == c.MODE_TETAP
-              and o["round"] == 1):
-            menu_atur_urutan(user, group)
-        elif pil == "0":
+        if pil == "0":
             return
+        if pil.isdigit() and 1 <= int(pil) <= len(items):
+            items[int(pil) - 1][1](user, group)
         else:
             print("Menu tidak tersedia.")
 

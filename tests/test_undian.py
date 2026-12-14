@@ -316,7 +316,7 @@ class TestUndian(unittest.TestCase):
         self.assertTrue(groups.join(self.budi, code)[0])
         self.assertTrue(groups.join(self.siti, code)[0])
 
-        with patch("builtins.input", side_effect=["2", "1", "2"]):
+        with patch("builtins.input", side_effect=["2", "1", "1"]):
             ui.menu_atur_urutan(self.rina, group)
 
         order = next(g for g in db.load()["groups"]

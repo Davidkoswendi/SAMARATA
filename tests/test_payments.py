@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -25,6 +26,7 @@ for p in (ROOT, _cari_core()):
 
 from samarata import auth, db, groups, rules
 from samarata_iuran import payments as pay
+from samarata_iuran import ui
 
 JPG = b"\xff\xd8\xff\xe0" + b"0" * 100
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 100
@@ -36,6 +38,7 @@ class TestPayments(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["SAMARATA_DB"] = os.path.join(self.tmp.name, "t.json")
         os.environ["SAMARATA_TODAY"] = "4 Desember 2026"
+        self.bukti = self.file("bukti_default.jpg", JPG)
         for hp, em in (("081234567890", "rina@email.com"),
                        ("081298765432", "budi@email.com"),
                        ("081211112222", "siti@email.com"),
@@ -67,6 +70,8 @@ class TestPayments(unittest.TestCase):
     def bayar(self, user, nominal="Rp100.000", tanggal="4 Desember 2026",
               metode="Transfer bank", bukti=None, gid=None):
         """Menjalankan fungsi bayar."""
+        if bukti is None:
+            bukti = self.bukti
         return pay.confirm_payment(user, gid or self.gid, nominal, tanggal,
                                    metode, bukti)
 
@@ -81,6 +86,33 @@ class TestPayments(unittest.TestCase):
         self.assertEqual(rec["round_no"], 1)
         aksi = [l["action"] for l in db.load()["logs"]]
         self.assertIn("KONFIRMASI_PEMBAYARAN", aksi)
+
+    def test_23_bukti_wajib_diisi_dari_menu(self):
+        """Menu meminta ulang bukti kosong atau salah sampai valid."""
+        user = {"id": self.budi["id"]}
+        group = {"id": self.gid, "name": "Arisan Keluarga"}
+        with patch("samarata_iuran.ui.rules.get_rules", return_value=None), \
+                patch("samarata_iuran.ui.tampil") as tampil, \
+                patch("builtins.input", side_effect=[
+                    "Rp100.000", "4 Desember 2026", "1", "",
+                    "tidak-ada.png", self.bukti
+                ]):
+            ui.menu_konfirmasi(user, group)
+
+        self.assertEqual(tampil.call_args_list[0][0],
+                         (False, "Foto bukti wajib diisi."))
+        self.assertEqual(tampil.call_args_list[1][0],
+                         (False, "Berkas tidak ditemukan: tidak-ada.png"))
+        self.assertEqual(tampil.call_args_list[2][0][0], True)
+        self.assertEqual(len(db.load()["payments"]), 1)
+
+    def test_23_bukti_wajib_diisi_di_fungsi_inti(self):
+        """Fungsi inti menolak pembayaran tanpa foto bukti."""
+        ok, pesan, _ = self.bayar(self.budi, bukti="")
+
+        self.assertFalse(ok)
+        self.assertEqual(pesan, "Kolom wajib diisi: foto bukti.")
+        self.assertEqual(db.load()["payments"], [])
 
     def test_23_nominal_berbeda_diberi_catatan(self):
         """Menjalankan pengujian untuk skenario nominal berbeda diberi catatan."""

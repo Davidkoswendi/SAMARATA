@@ -143,7 +143,8 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
 
     # : kolom wajib
     kosong = [n for n, v in (("nominal", amount), ("tanggal", paid_date),
-                             ("metode", method)) if not str(v or "").strip()]
+                             ("metode", method), ("foto bukti", proof_path))
+              if not str(v or "").strip()]
     if kosong:
         return False, "Kolom wajib diisi: " + ", ".join(kosong) + ".", None
 
@@ -174,20 +175,16 @@ def confirm_payment(user, group_id, amount, paid_date, method, proof_path=None):
         return False, (f"Anda sudah mengonfirmasi pembayaran putaran {rnd} "
                        f"(status: {ada['status']})."), None
 
-    sumber = None
-    if str(proof_path or "").strip():
-        ok, pesan, sumber = _cek_bukti(proof_path)
-        if not ok:
-            return False, pesan, None
+    ok, pesan, sumber = _cek_bukti(proof_path)
+    if not ok:
+        return False, pesan, None
 
     pid = db.next_id(data, "payments")
-    bukti = None
-    if sumber is not None:
-        folder = db.get_path().parent / "bukti"
-        folder.mkdir(parents=True, exist_ok=True)
-        nama = f"{pid}{sumber.suffix.lower()}"
-        shutil.copyfile(sumber, folder / nama)
-        bukti = f"bukti/{nama}"
+    folder = db.get_path().parent / "bukti"
+    folder.mkdir(parents=True, exist_ok=True)
+    nama = f"{pid}{sumber.suffix.lower()}"
+    shutil.copyfile(sumber, folder / nama)
+    bukti = f"bukti/{nama}"
 
     pay = {
         "id": pid, "group_id": group_id, "user_id": user["id"],

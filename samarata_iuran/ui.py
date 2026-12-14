@@ -31,7 +31,16 @@ def menu_konfirmasi(user, group):
     pil = input("Pilih metode (nomor)                  : ").strip()
     metode = (pay.METHODS[int(pil) - 1]
               if pil.isdigit() and 1 <= int(pil) <= len(pay.METHODS) else pil)
-    bukti = input("Lokasi foto bukti JPG/PNG (Enter=lewati): ")
+    while True:
+        bukti = input("Lokasi foto bukti JPG/PNG: ").strip()
+        if not bukti:
+            tampil(False, "Foto bukti wajib diisi.")
+            continue
+        valid, pesan_bukti, _ = pay._cek_bukti(bukti)
+        if valid:
+            break
+        tampil(False, pesan_bukti)
+
     ok, pesan, _ = pay.confirm_payment(user, group["id"], nominal, tanggal,
                                        metode, bukti)
     tampil(ok, pesan)

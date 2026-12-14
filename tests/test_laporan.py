@@ -58,6 +58,8 @@ class TestLaporan(unittest.TestCase):
         shutil.copyfile(self.base, path)
         os.environ["SAMARATA_DB"] = path
         os.environ.pop("SAMARATA_TODAY", None)
+        self.bukti = Path(self.tmp.name) / "bukti.jpg"
+        self.bukti.write_bytes(b"\xff\xd8\xff\xe0test")
 
     def tearDown(self):
         """Menjalankan fungsi tearDown."""
@@ -71,7 +73,8 @@ class TestLaporan(unittest.TestCase):
     def konfirmasi(self, user):
         """Menjalankan fungsi konfirmasi."""
         return pay.confirm_payment(user, self.gid, "Rp100.000",
-                                   "4 Desember 2026", "Transfer bank")[2]
+                                   "4 Desember 2026", "Transfer bank",
+                                   str(self.bukti))[2]
 
     def lunas(self, user):
         """Menjalankan fungsi lunas."""

@@ -33,6 +33,9 @@ class TestLanjutan(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["SAMARATA_DB"] = os.path.join(self.tmp.name, "t.json")
         os.environ.pop("SAMARATA_TODAY", None)
+        self.bukti = os.path.join(self.tmp.name, "bukti.jpg")
+        with open(self.bukti, "wb") as f:
+            f.write(b"\xff\xd8\xff\xe0test")
         for hp, em in (("081234567890", "rina@email.com"),
                        ("081298765432", "budi@email.com"),
                        ("081211112222", "siti@email.com"),
@@ -65,7 +68,7 @@ class TestLanjutan(unittest.TestCase):
     def bayar(self, user, nominal="Rp100.000", tanggal="4 Desember 2026"):
         """Menjalankan fungsi bayar."""
         return pay.confirm_payment(user, self.gid, nominal, tanggal,
-                                   "Transfer bank")
+                                   "Transfer bank", self.bukti)
 
     def lunas(self, user, nominal="Rp10.000"):
         """Menjalankan fungsi lunas."""

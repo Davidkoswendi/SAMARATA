@@ -308,9 +308,6 @@ def main():
     while True:
         garis()
         print("SAMARATA - Satuan Masalah Arisan Bersara & Tabungan")
-        if PLUGINS:
-            print("Fitur tambahan: " + ", ".join(
-                getattr(m, "NAMA", getattr(m, "__name__", "?")) for m in PLUGINS))
         print("1. Daftar")
         print("2. Login")
         print("0. Keluar")

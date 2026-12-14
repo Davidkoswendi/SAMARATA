@@ -34,6 +34,13 @@
       "email": "dapid@gmail.com",
       "password_hash": "d3bc9f5f4bea46ba0093f52494b81369$e6cd9abe773dc663b5d5cd04b7576e2547be2a50287c29f41c9d5e8a3e3cf25a",
       "created_at": "2026-12-14 16:07:36"
+    },
+    {
+      "id": 6,
+      "phone": "082114479345",
+      "email": "duvud@gmail.com",
+      "password_hash": "8e0938482a829cece8e6890a08f7294f$26c7ef502d16b4164b44a1bd5b49c73cdb4b7a1a4a96ccbc817f251223355230",
+      "created_at": "2026-12-14 17:32:20"
     }
   ],
   "groups": [
@@ -152,6 +159,29 @@
         "grace_days": 2,
         "manual_fines": {}
       }
+    },
+    {
+      "id": 7,
+      "name": "Arisan Keluarga",
+      "type": "Arisan",
+      "mode": "arisan",
+      "owner_id": 6,
+      "created_at": "2026-12-14 17:33:09",
+      "rules": {
+        "iuran": 100000,
+        "period": "Bulanan",
+        "due_day": 30,
+        "rounds": 5
+      },
+      "turn_order": [],
+      "turn_mode": "undian",
+      "completed_rounds": 2,
+      "late_fee": {
+        "enabled": false,
+        "amount": 20000,
+        "grace_days": 2,
+        "manual_fines": {}
+      }
     }
   ],
   "members": [
@@ -231,6 +261,13 @@
       "user_id": 5,
       "role": "ketua",
       "joined_at": "2026-12-14 16:08:28"
+    },
+    {
+      "id": 12,
+      "group_id": 7,
+      "user_id": 6,
+      "role": "ketua",
+      "joined_at": "2026-12-14 17:33:09"
     }
   ],
   "invitations": [
@@ -323,6 +360,26 @@
       "status": "aktif",
       "created_by": 5,
       "created_at": "2026-12-14 16:09:11"
+    },
+    {
+      "id": 10,
+      "group_id": 7,
+      "kind": "code",
+      "code": "MAJZGT",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 6,
+      "created_at": "2026-12-14 17:33:43"
+    },
+    {
+      "id": 11,
+      "group_id": 7,
+      "kind": "link",
+      "code": "XPX33JWJAM",
+      "phone": null,
+      "status": "aktif",
+      "created_by": 6,
+      "created_at": "2026-12-14 17:33:52"
     }
   ],
   "payments": [
@@ -420,6 +477,25 @@
       "decided_at": null,
       "reject_reason": null,
       "created_at": "2026-12-14 16:10:07"
+    },
+    {
+      "id": 6,
+      "group_id": 7,
+      "user_id": 6,
+      "round_no": 2,
+      "amount": 100000,
+      "expected": 100000,
+      "paid_date": "2026-12-14",
+      "method": "Transfer bank",
+      "proof": "bukti/6.jpg",
+      "status": "lunas",
+      "recorded_by": null,
+      "kind": "iuran",
+      "fine": 0,
+      "decided_by": 6,
+      "decided_at": "2026-12-14 17:37:00",
+      "reject_reason": null,
+      "created_at": "2026-12-14 17:34:50"
     }
   ],
   "savings": [],
@@ -450,6 +526,19 @@
       "by": 5,
       "time": "2026-12-14 16:32:04",
       "digest": "95052b711ec259463334b32e60bd2aece71c75f134fbde0010e7a871a7eae618"
+    },
+    {
+      "id": 3,
+      "group_id": 7,
+      "round_no": 2,
+      "winner_id": 6,
+      "participants": [
+        6
+      ],
+      "display": "biasa",
+      "by": 6,
+      "time": "2026-12-14 17:40:44",
+      "digest": "c3bb0c29b7415a01fa5fcefe44311b77eed3855b69cb6da5e1b17867d77b9524"
     }
   ],
   "swaps": [
@@ -691,6 +780,70 @@
       "read": false,
       "sent_on": null,
       "created_at": "2026-12-14 16:32:45"
+    },
+    {
+      "id": 14,
+      "user_id": 6,
+      "to_phone": "082114479345",
+      "group_id": 7,
+      "kind": "pembayaran_masuk",
+      "key": "masuk:6",
+      "channel": "whatsapp (simulasi)",
+      "message": "Pembayaran masuk di 'Arisan Keluarga': duvud@gmail.com melaporkan Rp100.000 (putaran 2). Mohon diverifikasi.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-14 17:34:50"
+    },
+    {
+      "id": 15,
+      "user_id": 6,
+      "to_phone": "082114479345",
+      "group_id": 7,
+      "kind": "pembayaran_diverifikasi",
+      "key": "verif:6",
+      "channel": "whatsapp (simulasi)",
+      "message": "Pembayaran Anda Rp100.000 untuk putaran 2 di 'Arisan Keluarga' telah diverifikasi (lunas).",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": true,
+      "sent_on": null,
+      "created_at": "2026-12-14 17:37:00"
+    },
+    {
+      "id": 16,
+      "user_id": 6,
+      "to_phone": "082114479345",
+      "group_id": 7,
+      "kind": "undian_selesai",
+      "key": "undian:3",
+      "channel": "whatsapp (simulasi)",
+      "message": "Undian putaran 2 'Arisan Keluarga' selesai. Pemenang: duvud@gmail.com. Giliran berikutnya: duvud@gmail.com menerima dana putaran 2.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": false,
+      "sent_on": null,
+      "created_at": "2026-12-14 17:41:36"
+    },
+    {
+      "id": 17,
+      "user_id": 6,
+      "to_phone": "082114479345",
+      "group_id": 7,
+      "kind": "dana_diserahkan",
+      "key": "serah:2",
+      "channel": "whatsapp (simulasi)",
+      "message": "Dana putaran 2 'Arisan Keluarga' diserahkan kepada duvud@gmail.com (bersih Rp100.000). Giliran berikutnya ditentukan lewat undian putaran 3.",
+      "status": "terkirim",
+      "attempts": 1,
+      "in_app": false,
+      "read": false,
+      "sent_on": null,
+      "created_at": "2026-12-14 17:41:36"
     }
   ],
   "objections": [
@@ -1869,6 +2022,177 @@
       "old": "Urutan Tetap",
       "new": "Urutan Tetap",
       "time": "2026-12-14 16:51:30"
+    },
+    {
+      "id": 130,
+      "actor_id": 6,
+      "action": "REGISTER",
+      "detail": "Akun baru: duvud@gmail.com",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 17:32:20"
+    },
+    {
+      "id": 131,
+      "actor_id": 6,
+      "action": "LOGIN",
+      "detail": "Login berhasil",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 17:32:34"
+    },
+    {
+      "id": 132,
+      "actor_id": 6,
+      "action": "BUAT_KELOMPOK",
+      "detail": "Kelompok 'Arisan Keluarga' (Arisan)",
+      "old": null,
+      "new": "Arisan Keluarga",
+      "time": "2026-12-14 17:33:09"
+    },
+    {
+      "id": 133,
+      "actor_id": 6,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Nominal iuran kelompok 'Arisan Keluarga'",
+      "old": null,
+      "new": "Rp100.000",
+      "time": "2026-12-14 17:33:09"
+    },
+    {
+      "id": 134,
+      "actor_id": 6,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Periode kelompok 'Arisan Keluarga'",
+      "old": null,
+      "new": "Bulanan",
+      "time": "2026-12-14 17:33:09"
+    },
+    {
+      "id": 135,
+      "actor_id": 6,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Tanggal jatuh tempo kelompok 'Arisan Keluarga'",
+      "old": null,
+      "new": "30",
+      "time": "2026-12-14 17:33:09"
+    },
+    {
+      "id": 136,
+      "actor_id": 6,
+      "action": "ATUR_KELOMPOK",
+      "detail": "Jumlah putaran kelompok 'Arisan Keluarga'",
+      "old": null,
+      "new": "5",
+      "time": "2026-12-14 17:33:09"
+    },
+    {
+      "id": 137,
+      "actor_id": 6,
+      "action": "ATUR_MODE_GILIRAN",
+      "detail": "Mode giliran kelompok 'Arisan Keluarga'",
+      "old": "Undian Acak",
+      "new": "Undian Acak",
+      "time": "2026-12-14 17:33:09"
+    },
+    {
+      "id": 138,
+      "actor_id": 6,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Kode undangan untuk kelompok #7",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 17:33:43"
+    },
+    {
+      "id": 139,
+      "actor_id": 6,
+      "action": "BUAT_UNDANGAN",
+      "detail": "Tautan undangan untuk kelompok #7",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 17:33:52"
+    },
+    {
+      "id": 140,
+      "actor_id": 6,
+      "action": "PUTARAN_SELESAI",
+      "detail": "Putaran 1 kelompok 'Arisan Keluarga' selesai",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 17:34:07"
+    },
+    {
+      "id": 141,
+      "actor_id": 6,
+      "action": "KONFIRMASI_PEMBAYARAN",
+      "detail": "Putaran 2 kelompok 'Arisan Keluarga': Rp100.000 via Transfer bank",
+      "old": null,
+      "new": "menunggu verifikasi",
+      "time": "2026-12-14 17:34:50"
+    },
+    {
+      "id": 142,
+      "actor_id": 6,
+      "action": "VERIFIKASI_PEMBAYARAN",
+      "detail": "Pembayaran #6 putaran 2",
+      "old": "menunggu verifikasi",
+      "new": "lunas",
+      "time": "2026-12-14 17:37:00"
+    },
+    {
+      "id": 143,
+      "actor_id": 6,
+      "action": "ATUR_DENDA",
+      "detail": "Denda keterlambatan kelompok 'Arisan Keluarga'",
+      "old": "Nonaktif",
+      "new": "Aktif: Rp20.000 per keterlambatan",
+      "time": "2026-12-14 17:38:34"
+    },
+    {
+      "id": 144,
+      "actor_id": 6,
+      "action": "ATUR_DENDA",
+      "detail": "Denda keterlambatan kelompok 'Arisan Keluarga'",
+      "old": "Aktif: Rp20.000 per keterlambatan",
+      "new": "Nonaktif",
+      "time": "2026-12-14 17:38:39"
+    },
+    {
+      "id": 145,
+      "actor_id": 6,
+      "action": "HAPUS_DENDA_MANUAL",
+      "detail": "Denda manual kelompok 'Arisan Keluarga': Semua denda manual dibebaskan.",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 17:39:03"
+    },
+    {
+      "id": 146,
+      "actor_id": 6,
+      "action": "UNDIAN",
+      "detail": "Undian putaran 2 kelompok 'Arisan Keluarga': 1 peserta, pemenang duvud@gmail.com",
+      "old": null,
+      "new": "duvud@gmail.com",
+      "time": "2026-12-14 17:40:44"
+    },
+    {
+      "id": 147,
+      "actor_id": 6,
+      "action": "PENYERAHAN_DANA",
+      "detail": "Putaran 2 kelompok 'Arisan Keluarga' kepada duvud@gmail.com: dana Rp100.000, bersih Rp100.000",
+      "old": null,
+      "new": "Rp100.000",
+      "time": "2026-12-14 17:41:24"
+    },
+    {
+      "id": 148,
+      "actor_id": 6,
+      "action": "PUTARAN_SELESAI",
+      "detail": "Putaran 2 kelompok 'Arisan Keluarga' selesai",
+      "old": null,
+      "new": null,
+      "time": "2026-12-14 17:41:24"
     }
   ],
   "handovers": [
@@ -1885,18 +2209,32 @@
       "member_count": 2,
       "recorded_by": 1,
       "time": "2026-12-13 00:00:25"
+    },
+    {
+      "id": 2,
+      "group_id": 7,
+      "round_no": 2,
+      "recipient_id": 6,
+      "collected": 100000,
+      "fee_text": "Tidak diterapkan",
+      "fee_amount": 0,
+      "net": 100000,
+      "paid_count": 1,
+      "member_count": 1,
+      "recorded_by": 6,
+      "time": "2026-12-14 17:41:24"
     }
   ],
   "counters": {
-    "users": 5,
-    "logs": 129,
-    "groups": 6,
-    "members": 11,
-    "invitations": 9,
-    "payments": 5,
-    "notifications": 13,
-    "draws": 2,
-    "handovers": 1,
+    "users": 6,
+    "logs": 148,
+    "groups": 7,
+    "members": 12,
+    "invitations": 11,
+    "payments": 6,
+    "notifications": 17,
+    "draws": 3,
+    "handovers": 2,
     "objections": 1,
     "swaps": 1,
     "auctions": 1
